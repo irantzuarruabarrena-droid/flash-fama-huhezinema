@@ -1,0 +1,54 @@
+{
+  "id": "/?source=pwa",
+  "name": "Flash & Fama: HUHEZINEMA Afterparty",
+  "short_name": "Flash & Fama",
+  "description": "HUHEZINEMA jaialdiko Flash & Fama esperientzia interaktiboaren zuzeneko sistema.",
+  "lang": "eu",
+  "start_url": "/?view=paparazzi",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#050508",
+  "theme_color": "#050508",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Paparazziaren mugikorra",
+      "short_name": "Kamera",
+      "url": "/?view=paparazzi",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Errealizazio-panela",
+      "short_name": "Errealizazioa",
+      "url": "/?view=realizacion",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Aretoko pantaila erraldoia",
+      "short_name": "Pantaila",
+      "url": "/?view=pantalla",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

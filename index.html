@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050508" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Flash &amp; Fama" />
+  <title>Flash &amp; Fama: HUHEZINEMA Afterparty</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link
+    rel="apple-touch-startup-image"
+    media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)"
+    href="icons/splash-750x1334.png"
+  />
+  <link
+    rel="apple-touch-startup-image"
+    media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)"
+    href="icons/splash-1170x2532.png"
+  />
+  <link
+    rel="apple-touch-startup-image"
+    media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)"
+    href="icons/splash-1290x2796.png"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-noir">
+  <!-- =========================================================
+       KONEXIOA ETA BISTEN ARTEKO NABIGAZIO-BARRA
+       ========================================================= -->
+  <nav id="preview-nav" class="preview-nav is-hidden" aria-label="Bisten nabigazioa">
+    <button type="button" class="preview-nav__back" data-action="go-home">
+      <span aria-hidden="true">←</span> Hasiera
+    </button>
+    <div class="preview-nav__pills" role="tablist" aria-label="Aldatu bista">
+      <button type="button" class="preview-nav__pill" data-view-target="paparazzi">
+        Paparazziaren mugikorra
+      </button>
+      <button type="button" class="preview-nav__pill" data-view-target="realizacion">
+        Errealizazio-panela
+      </button>
+      <button type="button" class="preview-nav__pill" data-view-target="pantalla">
+        Aretoko pantaila erraldoia
+      </button>
+    </div>
+    <span id="sync-status-badge" class="preview-nav__badge sync-badge" data-tone="online">
+      Kargatzen...
+    </span>
+  </nav>
+
+  <!-- =========================================================
+       HASIERAKO HAUTATZAILEA (LANDING)
+       ========================================================= -->
+  <main id="view-landing" class="view view--active landing">
+    <div class="landing__backdrop" aria-hidden="true">
+      <div class="landing__glow landing__glow--crimson"></div>
+      <div class="landing__glow landing__glow--amber"></div>
+      <div class="landing__grid"></div>
+    </div>
+
+    <div class="landing__container">
+      <header class="landing__header">
+        <div class="landing__eyebrow">
+          <span class="pulse-dot"></span>
+          HUHEZINEMA · ZUZENEKO SISTEMA SINKRONIZATUA
+        </div>
+        <h1 class="landing__title">
+          FLASH <span class="amp">&amp;</span> FAMA
+        </h1>
+        <p class="landing__subtitle">
+          Flash &amp; Fama: HUHEZINEMA Afterparty · Aukeratu gailu honen rola saioan
+        </p>
+        <div class="landing__meta-chips">
+          <span class="meta-chip">2 Ospetsu vs. 2 Paparazzi</span>
+          <span class="meta-chip">Helburua: 4 puntu</span>
+          <span class="meta-chip">II. ekitaldia · 20:00 min</span>
+          <span id="landing-sync-chip" class="meta-chip meta-chip--sync">Kargatzen...</span>
+        </div>
+
+        <div id="pwa-install-bar" class="pwa-install-bar is-hidden">
+          <span id="pwa-install-text">Gehitu hasierako pantailara gailu honetan pantaila osoan eta konexiorik gabe ere erabiltzeko.</span>
+          <button type="button" id="pwa-install-btn" class="btn btn--sm btn--amber">
+            Gehitu hasierako pantailara
+          </button>
+        </div>
+      </header>
+
+      <section class="landing__cards" aria-label="Erabilgarri dauden bistak">
+        <!-- 1. txartela: Paparazziaren mugikorra -->
+        <article class="role-card role-card--paparazzi">
+          <div class="role-card__top">
+            <span class="role-card__tag">01. GAILUA · MUGIKORRA</span>
+            <span class="role-card__icon" aria-hidden="true">📷</span>
+          </div>
+          <h2 class="role-card__title">Paparazziaren mugikorra</h2>
+          <p class="role-card__desc">
+            Isileko kamera denbora errealean. Partidako gehienez 20 argazki, 2 argazkiko segidak 30 s-ko itxaronaldiarekin eta 1 minutuko segurtasun-zigorra.
+          </p>
+          <ul class="role-card__bullets">
+            <li>Zuzeneko argazkia, galerian gorde gabe</li>
+            <li>Berehalako bidalketa Errealizazio-panelera</li>
+            <li>Lineaz kanpoko ilara segurua Wi-Fi mozketei aurre egiteko</li>
+          </ul>
+          <div class="landing-papa-actions">
+            <button
+              type="button"
+              class="btn btn--crimson btn--full"
+              data-view-target="paparazzi"
+              data-assign-papa="paparazzi_yatra"
+            >
+              Sartu paparazzi gisa · Sebastián Yatra
+            </button>
+            <button
+              type="button"
+              class="btn btn--ghost btn--full"
+              data-view-target="paparazzi"
+              data-assign-papa="paparazzi_rosalia"
+            >
+              Sartu paparazzi gisa · Rosalía
+            </button>
+          </div>
+        </article>
+
+        <!-- 2. txartela: Errealizazio-panela -->
+        <article class="role-card role-card--realizacion">
+          <div class="role-card__top">
+            <span class="role-card__tag">02. GAILUA · TABLETA / ERAMANGARRIA</span>
+            <span class="role-card__icon" aria-hidden="true">🎛️</span>
+          </div>
+          <h2 class="role-card__title">Errealizazio-panela</h2>
+          <p class="role-card__desc">
+            Giza kontrolerako kabina ezkutua. Denbora partekatua, 1 segundoko eskuzko berrikuspena («Balioztatu» / «Baztertu»), misioak eta zigorrak.
+          </p>
+          <ul class="role-card__bullets">
+            <li>20:00ko kronometro partekatua (Hasi / Pausatu / Berrezarri)</li>
+            <li>Txaleko islatzailearen eskuzko egiaztapena</li>
+            <li>Zuzeneko zerrendak (Sebastián Yatra eta Rosalía) + III. ekitaldia</li>
+          </ul>
+          <button type="button" class="btn btn--cyan btn--full" data-view-target="realizacion">
+            Ireki Errealizazio-panela
+          </button>
+        </article>
+
+        <!-- 3. txartela: Aretoko pantaila erraldoia -->
+        <article class="role-card role-card--pantalla">
+          <div class="role-card__top">
+            <span class="role-card__tag">03. GAILUA · 16:9 PROIEKZIOA</span>
+            <span class="role-card__icon" aria-hidden="true">📺</span>
+          </div>
+          <h2 class="role-card__title">Aretoko pantaila erraldoia</h2>
+          <p class="role-card__desc">
+            16:9 proiekzio panoramiko sinkronizatua. Erloju iraunkorra, 4 puntuko markagailua, tabloide azala eta III. ekitaldiko amaiera.
+          </p>
+          <ul class="role-card__bullets">
+            <li>Berehalako eguneraketa argazki bakoitza balioztatzean</li>
+            <li>Izenburu sentsazionalista eskalatua (1.–4. argazkia)</li>
+            <li>Leherketa mediatikoa vs. Festa pribatua VIP aretoan</li>
+          </ul>
+          <button type="button" class="btn btn--amber btn--full" data-view-target="pantalla">
+            Ireki Aretoko pantaila erraldoia
+          </button>
+        </article>
+      </section>
+
+      <footer class="landing__footer">
+        <p>
+          Instalatzeko PWA aplikazioa: lineaz kanpoko cachea, argazkien tokiko ilara, zuzeneko kamera eta denbora errealeko sinkronizazioa.
+        </p>
+      </footer>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       1. BISTA: PAPARAZZIAREN MUGIKORRA (BENETAKO KAMERA + STEALTH UI)
+       ========================================================= -->
+  <section id="view-paparazzi" class="view paparazzi-shell" aria-label="Paparazziaren mugikorra">
+    <!-- Gailu honi esleitutako paparazziaren hautatzailea -->
+    <div id="papa-role-toolbar" class="mock-toolbar" aria-label="Paparazziaren gailu-esleipena">
+      <div id="papa-role-switch-group" class="mock-toolbar__group">
+        <span class="mock-toolbar__label">Esleitutako gailua:</span>
+        <button type="button" class="mock-btn is-active" data-papa-role="paparazzi_yatra">
+          1. paparazzia · Sebastián Yatra
+        </button>
+        <button type="button" class="mock-btn" data-papa-role="paparazzi_rosalia">
+          2. paparazzia · Rosalía
+        </button>
+      </div>
+      <div class="mock-toolbar__group">
+        <span id="papa-camera-status" class="mock-toolbar__label">Kargatzen...</span>
+        <span id="papa-wake-chip" class="mock-toolbar__label">Pantaila piztuta: --</span>
+        <button type="button" id="papa-retry-cam-btn" class="mock-btn is-hidden">
+          Saiatu berriro kamera
+        </button>
+        <button type="button" class="mock-btn standalone-home-btn" data-action="go-home">
+          Hasiera
+        </button>
+      </div>
+    </div>
+
+    <!-- Mugikorraren marko iluna (stealth) -->
+    <div id="phone-frame" class="phone-frame" data-state="active">
+      <!-- Goiko barra diskretua -->
+      <header class="phone-topbar">
+        <div class="phone-target">
+          <span class="phone-target__label">ESLEITUTAKO HELBURUA</span>
+          <strong id="papa-target-name" class="phone-target__name">Helburua: Sebastián Yatra</strong>
+        </div>
+        <div class="shots-badge" aria-label="Geratzen diren argazkiak">
+          <span class="shots-badge__dot" aria-hidden="true"></span>
+          <span id="papa-shots-text">20 / 20 argazki</span>
+        </div>
+      </header>
+
+      <!-- Benetako kameraren bista pantaila osoan -->
+      <div class="viewfinder">
+        <video
+          id="papa-camera-video"
+          class="viewfinder__video"
+          autoplay
+          playsinline
+          muted
+        ></video>
+        <canvas id="papa-capture-canvas" class="is-hidden"></canvas>
+
+        <!-- Ordezko eszena gailuak kamerarik ez badu edo baimena ukatzen bada -->
+        <div id="papa-fallback-scene" class="viewfinder__scene is-hidden" aria-hidden="true">
+          <div class="club-spotlight club-spotlight--1"></div>
+          <div class="club-spotlight club-spotlight--2"></div>
+          <div class="silhouette-wrap">
+            <div class="silhouette-person">
+              <div class="silhouette-head"></div>
+              <div class="silhouette-torso">
+                <div class="reflective-vest">
+                  <span></span><span></span>
+                </div>
+              </div>
+            </div>
+            <div class="silhouette-extra silhouette-extra--left"></div>
+            <div class="silhouette-extra silhouette-extra--right"></div>
+          </div>
+        </div>
+
+        <!-- Flash eta obturadore efektuak argazkia ateratzean -->
+        <div id="papa-flash-fx" class="viewfinder__flash" aria-hidden="true"></div>
+        <div id="papa-shutter-anim" class="viewfinder__shutter-iris" aria-hidden="true"></div>
+
+        <!-- Kameraren bisore taktikoa -->
+        <div class="viewfinder__hud">
+          <div class="vf-corner vf-corner--tl"></div>
+          <div class="vf-corner vf-corner--tr"></div>
+          <div class="vf-corner vf-corner--bl"></div>
+          <div class="vf-corner vf-corner--br"></div>
+
+          <div class="vf-telemetry">
+            <span id="papa-cam-chip" class="vf-chip">KAMERAREN BISTA · AKTIBO</span>
+            <span class="vf-chip vf-chip--dim">GALERIAN GORDE GABE</span>
+          </div>
+
+          <div class="vf-reticle" aria-hidden="true">
+            <div class="vf-reticle__ring"></div>
+            <div class="vf-reticle__cross-h"></div>
+            <div class="vf-reticle__cross-v"></div>
+          </div>
+
+          <div class="vf-hint">
+            <span>ZUZENDU TXALEKO ISLATZAILERA</span>
+            <small id="papa-tx-feedback">Errealizazio-panelera zuzenean bidaltzen da</small>
+          </div>
+        </div>
+
+        <!-- GAINJARRITA: 30 s-ko derrigorrezko itxaronaldia -->
+        <div id="papa-overlay-cooldown" class="phone-overlay phone-overlay--cooldown" aria-hidden="true">
+          <div class="overlay-card">
+            <span class="overlay-tag">2 ARGAZKIKO SEGIDA OSATUTA</span>
+            <h2 class="overlay-title">Fitxategiak erredakziora igotzen...</h2>
+            <p class="overlay-desc">
+              Kamera blokeatuta dago Errealizazio-panelera bidalketa segurua amaitu arte.
+            </p>
+            <div class="cooldown-ring-wrap">
+              <svg class="cooldown-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="cooldown-ring__track" cx="60" cy="60" r="52" />
+                <circle id="papa-cooldown-ring-fill" class="cooldown-ring__fill" cx="60" cy="60" r="52" />
+              </svg>
+              <div id="papa-cooldown-timer" class="overlay-timer" aria-label="Itxaroteko denbora">00:30</div>
+            </div>
+            <span id="papa-cooldown-ready-text" class="overlay-note">30 s barru prest · Ez da kopiarik gordetzen galerian</span>
+          </div>
+        </div>
+
+        <!-- GAINJARRITA: 1 minutuko segurtasun-zigorra -->
+        <div id="papa-overlay-penalty" class="phone-overlay phone-overlay--penalty" aria-hidden="true">
+          <div class="overlay-card overlay-card--danger">
+            <div class="penalty-siren" aria-hidden="true">🚨</div>
+            <span class="overlay-tag overlay-tag--danger">SEGURTASUN-ZIGORRA</span>
+            <h2 class="overlay-title">Segurtasunak atxikia</h2>
+            <p class="overlay-quote">Segurtasuna, prentsa infiltratua!</p>
+            <p class="overlay-desc">
+              Begira hormara zigorra amaitu arte. Ospetsu batek argazkia atera aurretik harrapatu zaitu.
+            </p>
+            <div id="papa-penalty-timer" class="overlay-timer overlay-timer--danger" aria-label="Zigorraren denbora">01:00</div>
+            <span id="papa-penalty-sub" class="overlay-note">Atxikita: 60 s · Obturadorea blokeatuta</span>
+          </div>
+        </div>
+
+        <!-- GAINJARRITA: Argazkirik gabe edo partidaren amaiera (III. ekitaldia) -->
+        <div id="papa-overlay-locked" class="phone-overlay phone-overlay--locked" aria-hidden="true">
+          <div class="overlay-card overlay-card--danger">
+            <span class="overlay-tag overlay-tag--danger">SAIOA BLOKEATUTA</span>
+            <h2 id="papa-locked-title" class="overlay-title">Partida amaitu da</h2>
+            <p id="papa-locked-desc" class="overlay-desc">
+              Partida III. ekitaldian sartu da. Adi aretoko pantaila erraldoira.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Beheko kontrol ergonomikoak hatz lodirako -->
+      <footer class="phone-controls">
+        <div class="burst-bar" aria-label="Segidaren adierazlea">
+          <span class="burst-bar__label">2 ARGAZKIKO SEGIDA</span>
+          <div class="burst-pips">
+            <span id="burst-pip-1" class="burst-pip is-ready"></span>
+            <span id="burst-pip-2" class="burst-pip is-ready"></span>
+            <span id="burst-count-text" class="burst-bar__count">Segida: 0 / 2</span>
+          </div>
+        </div>
+
+        <div class="shutter-row">
+          <div class="shutter-side">
+            <span class="shutter-side__kicker">EKITALDIA</span>
+            <strong id="papa-act-short">II. EKITALDIA</strong>
+          </div>
+
+          <button
+            id="papa-shutter-btn"
+            type="button"
+            class="shutter-btn"
+            aria-label="Atera argazkia"
+          >
+            <span class="shutter-btn__inner">
+              <span class="shutter-btn__flash" aria-hidden="true">⚡</span>
+              <span class="shutter-btn__text">ATERA ARGAZKIA</span>
+            </span>
+          </button>
+
+          <div class="shutter-side shutter-side--right">
+            <span class="shutter-side__kicker">DENBORA</span>
+            <strong id="papa-timer-short">20:00</strong>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. BISTA: ERREALIZAZIO-PANELA (TABLETA / OPERADOREA)
+       ========================================================= -->
+  <section id="view-realizacion" class="view realizacion-shell" aria-label="Errealizazio-panela">
+    <!-- Operadorearen goiko barra -->
+    <header class="ops-topbar">
+      <div class="ops-brand">
+        <span class="ops-brand__dot" aria-hidden="true"></span>
+        <div>
+          <span class="ops-brand__kicker">KABINA EZKUTUA · ZUZENEKO KONTROLA</span>
+          <h1 class="ops-brand__title">Errealizazio-panela</h1>
+        </div>
+      </div>
+
+      <!-- Ekitaldien fitxak -->
+      <div class="act-tabs" role="tablist" aria-label="Saioaren ekitaldiak">
+        <button type="button" class="act-tab" data-act-tab="1" role="tab" aria-selected="false">
+          <span class="act-tab__num">I. ekitaldia</span>
+          <span class="act-tab__name">Aurreko gelak (6 m)</span>
+        </button>
+        <button type="button" class="act-tab is-active" data-act-tab="2" role="tab" aria-selected="true">
+          <span class="act-tab__num">II. ekitaldia</span>
+          <span class="act-tab__name">VIP festa (20 m)</span>
+        </button>
+        <button type="button" class="act-tab" data-act-tab="3" role="tab" aria-selected="false">
+          <span class="act-tab__num">III. ekitaldia</span>
+          <span class="act-tab__name">Amaiera (4 m)</span>
+        </button>
+      </div>
+
+      <!-- Kronometro partekatua + kontrolak -->
+      <div class="ops-timer-box">
+        <div class="ops-timer-display">
+          <span id="ops-timer-label" class="ops-timer-display__label">GERATZEN DEN DENBORA</span>
+          <strong id="ops-timer-clock" class="ops-timer-display__clock">20:00</strong>
+        </div>
+        <div class="ops-timer-actions">
+          <button type="button" id="ops-btn-start" class="btn btn--sm btn--emerald">Hasi</button>
+          <button type="button" id="ops-btn-pause" class="btn btn--sm btn--ghost">Pausatu</button>
+          <button type="button" id="ops-btn-reset" class="btn btn--sm btn--ghost">Berrezarri</button>
+          <button
+            type="button"
+            id="ops-btn-new-match"
+            class="btn btn--sm btn--danger"
+            title="Partida osoa berrabiarazten du (argazkiak, misioak, ilara eta markagailua)"
+          >
+            Partida berrabiarazi
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Ekitaldiaren / berdinketaren / blokeoaren egoera-barra -->
+    <div id="ops-act-banner" class="ops-act-banner">
+      <strong>II. ekitaldia: VIP festa</strong> — 4 puntutara lasterketa (4 misio osatuta vs. 4 argazki balioztatuta).
+    </div>
+
+    <!-- Gorputz nagusia -->
+    <div class="ops-workspace">
+      <!-- Ezkerreko zutabea: Jasotako argazkien ilara -->
+      <section class="ops-queue-panel" aria-label="Jasotako argazkien ilara">
+        <div class="panel-heading">
+          <div>
+            <h2>Jasotako argazkien ilara</h2>
+            <p class="panel-subtitle">
+              1 segundoko eskuzko berrikuspena: egiaztatu txaleko islatzaileak distira egiten duen
+            </p>
+          </div>
+          <span id="ops-pending-pill" class="count-pill">0 zain</span>
+        </div>
+
+        <div id="ops-photo-queue" class="photo-queue-grid">
+          <!-- Egoeratik zuzenean sortua -->
+        </div>
+      </section>
+
+      <!-- Eskuineko zutabea: Markagailua, Misioak, Zigorrak eta III. ekitaldia -->
+      <aside class="ops-sidebar" aria-label="Misioen, zigorren eta amaieraren kontrola">
+        <!-- Markagailu eta bizitzen laburpen azkarra -->
+        <section class="ops-card">
+          <div class="ops-card__header">
+            <h2>Zuzeneko markagailua (4 puntura)</h2>
+            <span id="ops-lock-badge" class="ops-card__badge">JOKOAN</span>
+          </div>
+          <div class="ops-mini-scores">
+            <div class="mini-score mini-score--amber">
+              <span>Ospetsuak (Osatutako misioak)</span>
+              <strong id="ops-score-famosos">0 / 4</strong>
+              <small id="ops-lives-summary">Geratzen diren bizitzak: Sebastián Yatra 4 · Rosalía 4</small>
+            </div>
+            <div class="mini-score mini-score--crimson">
+              <span>Paparazziak (Balioztatutako argazkiak)</span>
+              <strong id="ops-score-paparazzis">0 / 4</strong>
+              <small>Balioztatutako argazki bakoitzak bizitza 1 kentzen du</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2 ospetsuen misio-zerrendak -->
+        <section class="ops-card">
+          <div class="ops-card__header">
+            <h2>Ospetsuen misioak (4 + 4)</h2>
+            <span id="ops-missions-badge" class="ops-card__badge">0 / 4 puntu</span>
+          </div>
+          <div id="ops-missions-container" class="missions-groups"></div>
+        </section>
+
+        <!-- Paparazzientzako 1 minutuko segurtasun-zigorrak -->
+        <section class="ops-card">
+          <div class="ops-card__header">
+            <h2>Paparazzien kontrola</h2>
+            <span class="ops-card__badge ops-card__badge--red">60 s-ko zigorra</span>
+          </div>
+          <div id="ops-paparazzi-controls" class="paparazzi-penalty-list"></div>
+        </section>
+
+        <!-- III. ekitaldiko amaiera-abiarazleak -->
+        <section id="ops-finale-card" class="ops-card ops-card--finale">
+          <div class="ops-card__header">
+            <h2>III. ekitaldia: Amaiera eta berdinketa haustea</h2>
+            <span id="ops-winner-badge" class="ops-card__badge">Eskuzkoa</span>
+          </div>
+          <p id="ops-finale-hint" class="ops-card__hint">
+            4 puntura iristean edo 00:00ra heltzean aktibatzen da automatikoki. Erabili botoi hauek eskuz ixteko edo berdinketa hausteko.
+          </p>
+          <div class="finale-actions">
+            <button type="button" id="ops-win-paparazzis" class="btn btn--crimson btn--full">
+              Paparazzien garaipena (Leherketa mediatikoa)
+            </button>
+            <button type="button" id="ops-win-famosos" class="btn btn--amber btn--full">
+              Ospetsuen garaipena (Festa pribatua)
+            </button>
+          </div>
+        </section>
+
+        <!-- Gailuetarako sarbide zuzenak eta QR kodeak -->
+        <section id="ops-qr-card" class="ops-card">
+          <div class="ops-card__header">
+            <h2>Gailuentzako QR kodeak eta estekak</h2>
+            <span class="ops-card__badge">Saioa hasi gabe</span>
+          </div>
+          <p class="ops-card__hint">
+            Eskaneatu mugikorrarekin zuzenean sartzeko. Parte-hartzaileek ezin izango dute Errealizazio-panela ireki.
+          </p>
+          <div id="ops-qr-grid" class="ops-qr-grid"></div>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. BISTA: ARETOKO PANTAILA ERRALDOIA (16:9 PROIEKZIOA)
+       ========================================================= -->
+  <section id="view-pantalla" class="view pantalla-shell" aria-label="Aretoko pantaila erraldoia">
+    <div id="stage-root" class="stage-16x9" data-finale="none">
+      <!-- Goiko zinta: ekitaldia + denbora iraunkorra -->
+      <header class="stage-header">
+        <div class="stage-brand">
+          <span id="stage-live-pill" class="stage-live-pill">
+            <span class="pulse-dot"></span> ZUZENEAN · II. EKITALDIA: VIP FESTA
+          </span>
+          <div class="stage-title-wrap">
+            <h1>FLASH &amp; FAMA</h1>
+            <span id="stage-act-subtitle">HUHEZINEMA AFTERPARTY · II. EKITALDIA: VIP FESTA</span>
+          </div>
+        </div>
+
+        <div class="stage-clock-card" aria-label="Geratzen den denbora">
+          <span id="stage-clock-label" class="stage-clock-card__label">GERATZEN DEN DENBORA</span>
+          <div id="stage-clock-time" class="stage-clock-card__time">20:00</div>
+        </div>
+      </header>
+
+      <!-- Zuzeneko markagailua: Ospetsuak vs. Paparazziak (4 puntura) -->
+      <section class="stage-scoreboard" aria-label="Zuzeneko markagailua">
+        <div class="score-side score-side--famosos">
+          <div class="score-side__meta">
+            <span class="score-side__tag">OSPETSUAK</span>
+            <h2>Sebastián Yatra &amp; Rosalía</h2>
+            <p id="stage-famosos-sub">
+              Osatutako misioak: 0 / 4 · Geratzen diren bizitzak: Sebastián Yatra 4 | Rosalía 4
+            </p>
+          </div>
+          <div class="score-side__value">
+            <div id="stage-famosos-pips" class="score-pips" aria-hidden="true">
+              <span class="score-pip"></span>
+              <span class="score-pip"></span>
+              <span class="score-pip"></span>
+              <span class="score-pip"></span>
+            </div>
+            <span id="stage-famosos-score" class="score-fraction">0 <small>/ 4</small></span>
+          </div>
+        </div>
+
+        <div class="score-vs" aria-hidden="true">
+          <span>VS</span>
+          <small>4 PUNTURA</small>
+        </div>
+
+        <div class="score-side score-side--paparazzis">
+          <div class="score-side__value score-side__value--left">
+            <span id="stage-papa-score" class="score-fraction">0 <small>/ 4</small></span>
+            <div id="stage-papa-pips" class="score-pips" aria-hidden="true">
+              <span class="score-pip"></span>
+              <span class="score-pip"></span>
+              <span class="score-pip"></span>
+              <span class="score-pip"></span>
+            </div>
+          </div>
+          <div class="score-side__meta score-side__meta--right">
+            <span class="score-side__tag">PRENTSA INFILTRATUA</span>
+            <h2>Paparazziak</h2>
+            <p>Balioztatutako argazkiak: <strong id="stage-papa-sub">0 / 4</strong></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabloide digitalaren azala / III. ekitaldiko amaiera -->
+      <main class="tabloid-stage">
+        <article id="stage-tabloid-frame" class="tabloid-frame">
+          <div id="stage-flash-wipe" class="stage-flash-wipe" aria-hidden="true"></div>
+          <div class="tabloid-masthead">
+            <span class="tabloid-masthead__pub">DISTIRA DIGITALA · VIP EDIZIOA</span>
+            <span id="tabloid-escalation-badge" class="escalation-badge">
+              ZAIN · 0 / 4 ARGAZKI
+            </span>
+          </div>
+
+          <div class="tabloid-body">
+            <figure class="tabloid-photo-box">
+              <div id="tabloid-photo-slot" class="tabloid-photo-art"></div>
+              <figcaption id="tabloid-photo-caption" class="tabloid-caption">
+                SISTEMA PREST · ERREALIZAZIOAK BALIOZTATUTAKO LEHEN ARGAZKIAREN ZAIN
+              </figcaption>
+            </figure>
+
+            <div class="tabloid-copy">
+              <div class="tabloid-kicker-row">
+                <span id="tabloid-breaking-pill" class="breaking-pill">ZUZENEKO SEINALEA</span>
+                <span id="tabloid-target-tag" class="target-pill">HUHEZINEMA</span>
+              </div>
+
+              <h2 id="tabloid-headline" class="tabloid-headline">
+                «VIP FESTA HASI BERRI DA: NORK KONTROLATUKO DU GAURKO KONTAKIZUNA?»
+              </h2>
+
+              <p id="tabloid-subhead" class="tabloid-subhead">
+                Errealizazioak balioztatutako argazki bakoitza berehala proiektatuko da azal honetan, hasierako zurrumurrua mundu mailako esklusiba bihurtu arte.
+              </p>
+
+              <div class="tabloid-metrics">
+                <div class="metric-box">
+                  <span>JOERA</span>
+                  <strong id="tabloid-trend">#HUHEZINEMAVIP</strong>
+                </div>
+                <div class="metric-box">
+                  <span>ALARMA MAILA</span>
+                  <strong id="tabloid-alarm">0 / 4 ESKALADA</strong>
+                </div>
+                <div class="metric-box">
+                  <span>ALGORITMOAREN ERAGINA</span>
+                  <strong id="tabloid-virality">Seinalearen zain</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tabloid-ticker" aria-hidden="true">
+            <span>FLASH &amp; FAMA ZUZENEAN</span>
+            <span>•</span>
+            <span>BALIOZTATUTAKO ARGAZKI BAKOITZAK ESKANDALUA HANDITZEN DU</span>
+            <span>•</span>
+            <span>PRIBATUTASUNA VS. SENTSATIONALISMO ALGORITMIKOA</span>
+          </div>
+        </article>
+
+        <!-- III. ekitaldiko amaiera-bista Aretoko pantaila erraldoian -->
+        <article id="stage-finale-frame" class="finale-frame is-hidden" aria-live="polite">
+          <div id="stage-finale-kicker" class="finale-frame__kicker">III. EKITALDIA: AMAIERA</div>
+          <h2 id="stage-finale-title" class="finale-frame__title">PAPARAZZIEN GARAIPENA: LEHERKETA MEDIATIKOA</h2>
+          <p id="stage-finale-desc" class="finale-frame__desc"></p>
+          <div id="stage-finale-collage" class="finale-collage"></div>
+          <div id="stage-press-statement" class="press-statement-card is-hidden">
+            <div class="press-statement-card__seal">OHAR OFIZIALA · HUHEZINEMA</div>
+            <h3>Ohar ofiziala</h3>
+            <p>
+              Baimenik gabeko prentsa gune pribatutik berehala kanporatu ondoren, antolakuntzak berresten du Sebastián Yatrak eta Rosalíak festa pribatua inolako irudi-filtraziorik gabe burutu dutela. Pribatutasuna eta ohorea babestuta geratu dira.
+            </p>
+            <div class="press-statement-card__footer">
+              <span>HUHEZINEMA AFTERPARTY · PROTOKOLO ZUZENDARITZA</span>
+              <span>IRUDIA BABESTUTA</span>
+            </div>
+          </div>
+          <div id="stage-closing-reflection" class="closing-reflection-card">
+            <span class="closing-reflection-card__tag">AZKEN HAUSNARKETA · PRIBATUTASUNA ETA ALGORITMOAK</span>
+            <p>
+              Areto ilun honetan flash bakar bat nahikoa izan da testuingurutik kanpoko irudi bat titular biral bihurtzeko. Sareetan eta algoritmoetan, abiadurak egia ordezkatzen duenean, nor da famaren biktima eta nor haren konplize?
+            </p>
+          </div>
+        </article>
+      </main>
+    </div>
+  </section>
+
+  <script defer src="mock-data.js"></script>
+  <script defer src="state.js"></script>
+  <script defer src="sync.js"></script>
+  <script defer src="qr.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
