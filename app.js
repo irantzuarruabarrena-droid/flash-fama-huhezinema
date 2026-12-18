@@ -142,6 +142,7 @@
   const camGateEl = document.getElementById("papa-cam-gate");
   const camGateTitleEl = document.getElementById("papa-cam-gate-title");
   const camGateMsgEl = document.getElementById("papa-cam-gate-msg");
+  const camErrorBoxEl = document.getElementById("papa-cam-error");
   const camGateCardEl = camGateEl ? camGateEl.querySelector(".cam-gate__card") : null;
   const flashFxEl = document.getElementById("papa-flash-fx");
   const txFeedbackEl = document.getElementById("papa-tx-feedback");
@@ -176,61 +177,85 @@
     el.setAttribute("muted", "");
   }
 
-  function showPapaCamGate(title, message, isError) {
+  function showPapaCamGate(title, message, errorDetailText) {
     if (camGateTitleEl) camGateTitleEl.textContent = title;
     if (camGateMsgEl) camGateMsgEl.textContent = message;
-    if (camGateCardEl) camGateCardEl.classList.toggle("is-error", Boolean(isError));
+    if (camErrorBoxEl) {
+      if (errorDetailText) {
+        camErrorBoxEl.textContent = errorDetailText;
+        camErrorBoxEl.classList.remove("is-hidden");
+      } else {
+        camErrorBoxEl.textContent = "";
+        camErrorBoxEl.classList.add("is-hidden");
+      }
+    }
+    if (camGateCardEl) camGateCardEl.classList.toggle("is-error", Boolean(errorDetailText));
     if (camGateEl) camGateEl.classList.remove("is-hidden");
   }
 
   function hidePapaCamGate() {
+    if (camErrorBoxEl) {
+      camErrorBoxEl.textContent = "";
+      camErrorBoxEl.classList.add("is-hidden");
+    }
+    if (camGateCardEl) camGateCardEl.classList.remove("is-error");
     if (camGateEl) camGateEl.classList.add("is-hidden");
   }
 
-  async function startPaparazziCamera(isUserTap = false) {
-    if (!videoEl) return;
-    ensureInlineVideoAttrs(videoEl);
-
+  function preparePaparazziCamGate() {
     if (cameraStream) {
       cameraReady = true;
       hidePapaCamGate();
+      if (videoEl) videoEl.classList.remove("is-hidden");
+      if (fallbackSceneEl) fallbackSceneEl.classList.add("is-hidden");
       if (papaBroadcaster) {
         papaBroadcaster.start(getPaparazziLiveChannelId(), cameraStream, videoEl);
       }
       return;
     }
 
-    if (!isSecureCameraContext()) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setCameraFallback(
-        "Kamerak https:// helbide segurua behar du mugikorrean. Ireki gure Netlify https:// esteka.",
-        true
+        "Kamerarako baimena blokeatuta dago.",
+        "Ezin da kamera ireki: helbideak https:// izan behar du (https://flash-fama-huhezinema.netlify.app) eta Safari (iPhone) edo Chrome (Android) nabigatzailean ireki behar da."
       );
       return;
     }
+
+    if (camStatusEl) camStatusEl.textContent = "Sakatu «Kamera piztu» kamera aktibatzeko";
+    if (camChipEl) camChipEl.textContent = "KAMERAREN BISTA · ZAIN";
+    showPapaCamGate(
+      "Atzeko kamera prest",
+      "Sakatu botoia atzeko kamera pizteko eta aukeratu «Baimendu».",
+      ""
+    );
+  }
+
+  async function startPaparazziCameraOnTap() {
+    if (!videoEl) return;
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setCameraFallback(
-        "Nabigatzaile honek ez du kamera onartzen. Ireki Safari (iPhone) edo Chrome (Android).",
-        true
+        "Kamerarako sarbiderik ez.",
+        "Kamerak https:// helbide segurua behar du (https://flash-fama-huhezinema.netlify.app) edo Safari (iPhone) / Chrome (Android) nabigatzailean ireki behar da."
       );
       return;
     }
 
+    ensureInlineVideoAttrs(videoEl);
+    if (camStatusEl) camStatusEl.textContent = "Kamerarako baimena eskatzen...";
+
     try {
-      if (camStatusEl) camStatusEl.textContent = "Kamerarako baimena eskatzen...";
-      cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: { ideal: "environment" },
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-        },
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
         audio: false,
       });
-      videoEl.srcObject = cameraStream;
+      cameraStream = stream;
+      videoEl.classList.remove("is-hidden");
+      videoEl.srcObject = stream;
       await videoEl.play();
       cameraReady = true;
       hidePapaCamGate();
-      videoEl.classList.remove("is-hidden");
       if (fallbackSceneEl) fallbackSceneEl.classList.add("is-hidden");
       if (retryCamBtn) retryCamBtn.classList.add("is-hidden");
       if (camStatusEl) camStatusEl.textContent = "Kameraren bista konektatuta";
@@ -238,14 +263,14 @@
       if (papaBroadcaster) {
         papaBroadcaster.start(getPaparazziLiveChannelId(), cameraStream, videoEl);
       }
+      acquireWakeLock();
     } catch (err) {
-      const denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
-      const msg = denied
-        ? "Nabigatzaileak kamera blokeatu du. Eman baimena ezarpenetan eta sakatu «Kamera piztu»."
-        : isUserTap
-        ? "Ezin izan da atzeko kamera ireki. Egiaztatu beste aplikaziorik ez dagoela kamera erabiltzen eta saiatu berriro."
-        : "Sakatu «Kamera piztu» botoia atzeko kamerari baimena emateko.";
-      setCameraFallback(msg, denied || isUserTap);
+      const errName = (err && err.name) || "Errorea";
+      const errMsg = (err && err.message) || "Ezin izan da kamera ireki";
+      setCameraFallback(
+        "Ezin izan da kamera ireki.",
+        `Errore zehatza: ${errName} — ${errMsg}`
+      );
     }
   }
 
@@ -260,7 +285,7 @@
     if (videoEl) videoEl.srcObject = null;
   }
 
-  function setCameraFallback(message, isError = false) {
+  function setCameraFallback(message, errorDetailText = "") {
     cameraReady = false;
     if (videoEl) videoEl.classList.add("is-hidden");
     if (fallbackSceneEl) fallbackSceneEl.classList.remove("is-hidden");
@@ -268,9 +293,9 @@
     if (camStatusEl) camStatusEl.textContent = message;
     if (camChipEl) camChipEl.textContent = "KAMERAREN BISTA · ZAIN";
     showPapaCamGate(
-      isError ? "Kamerarako baimena behar da" : "Atzeko kamera prest",
+      errorDetailText ? "Kameraren errorea" : "Atzeko kamera prest",
       message,
-      isError
+      errorDetailText
     );
   }
 
@@ -362,10 +387,10 @@
   }
 
   if (retryCamBtn) {
-    retryCamBtn.addEventListener("click", () => startPaparazziCamera(true));
+    retryCamBtn.addEventListener("click", startPaparazziCameraOnTap);
   }
   if (startCamBtn) {
-    startCamBtn.addEventListener("click", () => startPaparazziCamera(true));
+    startCamBtn.addEventListener("click", startPaparazziCameraOnTap);
   }
 
   /* ------------------------------------------------------------------
@@ -418,39 +443,30 @@
     renderCelebrityHeader();
     if (celebErrorMsgEl) celebErrorMsgEl.classList.add("is-hidden");
 
-    if (!isSecureCameraContext()) {
-      showCelebError(
-        "Kamerak https:// helbide segurua behar du mugikorrean. Ireki gure Netlify https:// esteka."
-      );
-      return;
-    }
-
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       showCelebError(
-        "Nabigatzaile honek ez du kamera onartzen. Erabili Safari (iPhone) edo Chrome (Android)."
+        "Ezin da kamera ireki: helbideak https:// izan behar du (https://flash-fama-huhezinema.netlify.app) eta Safari (iPhone) edo Chrome (Android) nabigatzailean ireki behar da."
       );
       return;
     }
 
+    ensureInlineVideoAttrs(celebVideoEl);
+    if (celebStatusBadgeEl) celebStatusBadgeEl.textContent = "Kamerarako baimena eskatzen...";
+
     try {
-      ensureInlineVideoAttrs(celebVideoEl);
-      if (celebStatusBadgeEl) celebStatusBadgeEl.textContent = "Kamerarako baimena eskatzen...";
-      celebStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: { ideal: "environment" },
-          width: { ideal: 640 },
-          height: { ideal: 360 },
-          frameRate: { ideal: 15, max: 20 },
-        },
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
         audio: false,
       });
+      celebStream = stream;
 
       if (celebVideoEl) {
-        celebVideoEl.srcObject = celebStream;
+        celebVideoEl.classList.remove("is-hidden");
+        celebVideoEl.srcObject = stream;
         await celebVideoEl.play();
       }
 
-      await acquireWakeLock();
+      acquireWakeLock();
       if (celebWakeStatusEl) {
         celebWakeStatusEl.textContent = "Pantaila piztuta mantenduko da joko osoan zehar.";
       }
@@ -465,12 +481,9 @@
         celebBroadcaster.start(channelId, celebStream, celebVideoEl);
       }
     } catch (err) {
-      const denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
-      showCelebError(
-        denied
-          ? "Kamerarako baimena behar da. Baimendu kamera nabigatzailean eta sakatu «Hasi zuzenekoa»."
-          : "Ezin izan da kamera ireki. Egiaztatu beste aplikaziorik ez dagoela kamera erabiltzen eta saiatu berriro."
-      );
+      const errName = (err && err.name) || "Errorea";
+      const errMsg = (err && err.message) || "Ezin izan da kamera ireki";
+      showCelebError(`Errore zehatza: ${errName} — ${errMsg}`);
       if (celebStatusBadgeEl) celebStatusBadgeEl.textContent = "Konexiorik gabe";
     }
   }
@@ -629,7 +642,7 @@
     if (currentView === "paparazzi") {
       stopCelebrityLiveStream();
       if (opsMonitorGrid) opsMonitorGrid.stop();
-      startPaparazziCamera(false);
+      preparePaparazziCamGate();
       acquireWakeLock();
     } else if (currentView === "celebrity") {
       stopPaparazziCamera();

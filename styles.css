@@ -2598,12 +2598,12 @@ body.is-role-locked[data-active-view="paparazzi"] #papa-role-toolbar {
 .cam-gate {
   position: absolute;
   inset: 0;
-  z-index: 9;
+  z-index: 12;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(3, 3, 6, 0.86);
+  background: rgba(3, 3, 6, 0.88);
   backdrop-filter: blur(6px);
 }
 
@@ -2651,6 +2651,19 @@ body.is-role-locked[data-active-view="paparazzi"] #papa-role-toolbar {
   margin-top: 10px;
   font-size: 0.74rem;
   color: var(--text-muted);
+}
+
+.cam-error-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(225, 29, 72, 0.2);
+  border: 1px solid rgba(244, 63, 94, 0.72);
+  color: #ffe4e6;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: left;
+  word-break: break-word;
 }
 
 /* OSPETSUAREN KAMERA PRIBATUA (STEALTH MODE) */

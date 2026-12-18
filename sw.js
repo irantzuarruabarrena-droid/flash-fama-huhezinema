@@ -1,8 +1,8 @@
 /* ==========================================================================
-   SERVICE WORKER — FLASH & FAMA: AFTERPARTY HUHEZI ZINEMA (PWA OFFLINE)
+   SERVICE WORKER — FLASH & FAMA: HUHEZINEMA AFTERPARTY (PWA OFFLINE)
    ========================================================================== */
 
-const CACHE_NAME = "flash-fama-shell-v7";
+const CACHE_NAME = "flash-fama-shell-v8";
 
 const PRECACHE_URLS = [
   "/",
@@ -50,12 +50,12 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Nunca cachear ni interceptar API en tiempo real o SSE
+  // Inoiz ez cacheatu API edo SSE denbora errealeko eskaerak
   if (url.origin === self.location.origin && url.pathname.startsWith("/api/")) {
     return;
   }
 
-  // Navegaciones HTML (incluyendo /?view=paparazzi): red con fallback offline a /index.html
+  // HTML nabigazioak: sarea lehenik, konexiorik gabe cacheko /index.html
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)
@@ -71,22 +71,18 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Activos estáticos locales: caché primero + refresco en segundo plano
+  // Tokiko fitxategiak: sarea lehenik azken bertsioa beti jasotzeko, eta lineaz kanpo cachea
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(req).then((cached) => {
-        const networkPromise = fetch(req)
-          .then((resp) => {
-            if (resp && resp.ok) {
-              const copy = resp.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-            }
-            return resp;
-          })
-          .catch(() => cached);
-
-        return cached || networkPromise;
-      })
+      fetch(req)
+        .then((resp) => {
+          if (resp && resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(req))
     );
   }
 });
