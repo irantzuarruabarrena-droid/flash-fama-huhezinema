@@ -280,6 +280,23 @@
           </div>
         </div>
 
+        <!-- Kamera pizteko botoi handia eta erroreen abisua (mugikorrean beharrezkoa) -->
+        <div id="papa-cam-gate" class="cam-gate">
+          <div class="cam-gate__card">
+            <span class="cam-gate__icon" aria-hidden="true">📷</span>
+            <h2 id="papa-cam-gate-title">Atzeko kamera prest</h2>
+            <p id="papa-cam-gate-msg">
+              Mugikorrak baimena eskatzen du kamera pizteko. Sakatu botoia eta aukeratu «Baimendu».
+            </p>
+            <button type="button" id="papa-start-cam-btn" class="btn btn--crimson btn--lg btn--full">
+              Kamera piztu
+            </button>
+            <small id="papa-cam-gate-sub" class="cam-gate__sub">
+              Ez da argazkirik edo bideorik gordetzen telefonoaren galerian.
+            </small>
+          </div>
+        </div>
+
         <!-- GAINJARRITA: 30 s-ko derrigorrezko itxaronaldia -->
         <div id="papa-overlay-cooldown" class="phone-overlay phone-overlay--cooldown" aria-hidden="true">
           <div class="overlay-card">
@@ -365,6 +382,72 @@
   </section>
 
   <!-- =========================================================
+       1B. BISTA: OSPETSUAREN KAMERA PRIBATUA (STEALTH ZUZENEKOA)
+       ========================================================= -->
+  <section id="view-celebrity" class="view celebrity-shell" aria-label="Ospetsuaren kamera">
+    <div id="celeb-frame" class="celeb-frame" data-celeb-state="ready">
+      <header class="celeb-topbar">
+        <div class="celeb-target">
+          <span class="celeb-target__kicker">KAMERA PRIBATUA · ERREALIZAZIORA SOILIK</span>
+          <strong id="celeb-role-title" class="celeb-target__name">
+            Ospetsuaren kamera: Sebastián Yatra
+          </strong>
+        </div>
+        <span id="celeb-status-badge" class="celeb-status-pill">
+          Zuzeneko irudia itxaroten...
+        </span>
+      </header>
+
+      <div class="celeb-stage">
+        <video
+          id="celeb-camera-video"
+          class="celeb-video"
+          autoplay
+          playsinline
+          muted
+        ></video>
+
+        <!-- Pantaila nagusia: botoi handia kamera eta baimena pizteko -->
+        <div id="celeb-setup-card" class="celeb-setup-card">
+          <div class="celeb-setup-card__inner">
+            <span class="celeb-setup-card__badge">VIP MODU ISILA</span>
+            <h2 id="celeb-setup-heading">Ospetsuaren kamera prest</h2>
+            <p id="celeb-setup-msg">
+              Sakatu beheko botoia atzeko kamera eta zuzeneko transmisio pribatua martxan jartzeko. Pantaila ilunduko da aretoan argirik ez egiteko.
+            </p>
+            <button type="button" id="celeb-start-btn" class="btn btn--amber btn--lg btn--full">
+              Hasi zuzenekoa
+            </button>
+            <p id="celeb-error-msg" class="celeb-error-msg is-hidden" role="alert"></p>
+            <small id="celeb-wake-status" class="celeb-wake-note">
+              Pantaila piztuta mantenduko da joko osoan zehar.
+            </small>
+          </div>
+        </div>
+
+        <!-- Modu ilun diskretua (argirik gabe areto ilunerako) -->
+        <div id="celeb-stealth-layer" class="celeb-stealth-layer is-hidden">
+          <div class="celeb-stealth-status">
+            <span id="celeb-stealth-dot" class="celeb-stealth-dot" aria-hidden="true"></span>
+            <span id="celeb-stealth-text">Zuzenean transmititzen — ez itxi pantaila</span>
+          </div>
+          <small id="celeb-stealth-conn" class="celeb-stealth-conn">Konektatuta</small>
+          <small class="celeb-stealth-hint">Sakatu bi aldiz kontrolak erakusteko</small>
+
+          <div id="celeb-stealth-controls" class="celeb-stealth-controls is-hidden">
+            <button type="button" id="celeb-retry-btn" class="btn btn--sm btn--ghost">
+              Kamera berriz piztu
+            </button>
+            <button type="button" id="celeb-stop-btn" class="btn btn--sm btn--danger">
+              Gelditu zuzenekoa
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
        2. BISTA: ERREALIZAZIO-PANELA (TABLETA / OPERADOREA)
        ========================================================= -->
   <section id="view-realizacion" class="view realizacion-shell" aria-label="Errealizazio-panela">
@@ -423,22 +506,42 @@
 
     <!-- Gorputz nagusia -->
     <div class="ops-workspace">
-      <!-- Ezkerreko zutabea: Jasotako argazkien ilara -->
-      <section class="ops-queue-panel" aria-label="Jasotako argazkien ilara">
-        <div class="panel-heading">
-          <div>
-            <h2>Jasotako argazkien ilara</h2>
-            <p class="panel-subtitle">
-              1 segundoko eskuzko berrikuspena: egiaztatu txaleko islatzaileak distira egiten duen
-            </p>
+      <!-- Ezkerreko zutabea: Zuzeneko kamerak (2x2) + Jasotako argazkien ilara -->
+      <div class="ops-main-col">
+        <section class="ops-cameras-panel" aria-label="Zuzeneko kamerak">
+          <div class="panel-heading">
+            <div>
+              <h2>Zuzeneko kamerak</h2>
+              <p class="panel-subtitle">
+                Errealizaziorako soilik · Proba-aholkua: festaren aurretik ireki 4 QRak gailuetan eta egiaztatu lau pantailak «Konektatuta» agertzen direla.
+              </p>
+            </div>
+            <button type="button" id="ops-toggle-cams-btn" class="btn btn--sm btn--ghost">
+              Ezkutatu kamerak
+            </button>
           </div>
-          <span id="ops-pending-pill" class="count-pill">0 zain</span>
-        </div>
 
-        <div id="ops-photo-queue" class="photo-queue-grid">
-          <!-- Egoeratik zuzenean sortua -->
-        </div>
-      </section>
+          <div id="ops-cameras-grid" class="ops-cameras-grid">
+            <!-- livecam.js-ek sortzen du 2x2 saretan -->
+          </div>
+        </section>
+
+        <section class="ops-queue-panel" aria-label="Jasotako argazkien ilara">
+          <div class="panel-heading">
+            <div>
+              <h2>Jasotako argazkien ilara</h2>
+              <p class="panel-subtitle">
+                1 segundoko eskuzko berrikuspena: egiaztatu txaleko islatzaileak distira egiten duen
+              </p>
+            </div>
+            <span id="ops-pending-pill" class="count-pill">0 zain</span>
+          </div>
+
+          <div id="ops-photo-queue" class="photo-queue-grid">
+            <!-- Egoeratik zuzenean sortua -->
+          </div>
+        </section>
+      </div>
 
       <!-- Eskuineko zutabea: Markagailua, Misioak, Zigorrak eta III. ekitaldia -->
       <aside class="ops-sidebar" aria-label="Misioen, zigorren eta amaieraren kontrola">
@@ -671,6 +774,7 @@
   <script defer src="mock-data.js"></script>
   <script defer src="state.js"></script>
   <script defer src="sync.js"></script>
+  <script defer src="livecam.js"></script>
   <script defer src="qr.js"></script>
   <script defer src="app.js"></script>
 </body>

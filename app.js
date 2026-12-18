@@ -13,9 +13,11 @@
   const LOCKED_ROLE_KEY = "flash_fama_locked_role_v1";
 
   const LOCKED_ROLES = {
-    p1: { view: "paparazzi", papaId: "paparazzi_yatra" },
-    p2: { view: "paparazzi", papaId: "paparazzi_rosalia" },
-    screen: { view: "pantalla", papaId: null },
+    p1: { view: "paparazzi", papaId: "paparazzi_yatra", celebId: null },
+    p2: { view: "paparazzi", papaId: "paparazzi_rosalia", celebId: null },
+    c1: { view: "celebrity", papaId: null, celebId: "yatra" },
+    c2: { view: "celebrity", papaId: null, celebId: "rosalia" },
+    screen: { view: "pantalla", papaId: null, celebId: null },
   };
 
   function resolveInitialLaunch() {
@@ -33,6 +35,7 @@
         lockedRole: urlRole,
         view: LOCKED_ROLES[urlRole].view,
         papaId: LOCKED_ROLES[urlRole].papaId,
+        celebId: LOCKED_ROLES[urlRole].celebId,
       };
     }
 
@@ -42,11 +45,12 @@
         lockedRole: savedLocked,
         view: LOCKED_ROLES[savedLocked].view,
         papaId: LOCKED_ROLES[savedLocked].papaId,
+        celebId: LOCKED_ROLES[savedLocked].celebId,
       };
     }
 
     const fallbackView =
-      urlView && ["landing", "paparazzi", "realizacion", "pantalla"].includes(urlView)
+      urlView && ["landing", "paparazzi", "celebrity", "realizacion", "pantalla"].includes(urlView)
         ? urlView
         : sessionStorage.getItem(VIEW_STORAGE_KEY) || "landing";
 
@@ -54,6 +58,7 @@
       lockedRole: null,
       view: fallbackView,
       papaId: localStorage.getItem(ROLE_STORAGE_KEY) || "paparazzi_yatra",
+      celebId: "yatra",
     };
   }
 
@@ -61,6 +66,7 @@
   const lockedRole = initialLaunch.lockedRole;
   let currentView = initialLaunch.view;
   let assignedPapaId = initialLaunch.papaId || "paparazzi_yatra";
+  let assignedCelebId = initialLaunch.celebId || "yatra";
   let cameraStream = null;
   let cameraReady = false;
   let isShooting = false;
@@ -90,6 +96,7 @@
   const views = {
     landing: document.getElementById("view-landing"),
     paparazzi: document.getElementById("view-paparazzi"),
+    celebrity: document.getElementById("view-celebrity"),
     realizacion: document.getElementById("view-realizacion"),
     pantalla: document.getElementById("view-pantalla"),
   };
@@ -124,24 +131,88 @@
   /* ------------------------------------------------------------------
      CÁMARA REAL (MÓVIL DEL PAPARAZZI — SIN GUARDAR EN GALERÍA)
      ------------------------------------------------------------------ */
+  const LIVECAM = window.FLASH_FAMA_LIVECAM;
   const videoEl = document.getElementById("papa-camera-video");
   const canvasEl = document.getElementById("papa-capture-canvas");
   const fallbackSceneEl = document.getElementById("papa-fallback-scene");
   const camStatusEl = document.getElementById("papa-camera-status");
   const camChipEl = document.getElementById("papa-cam-chip");
   const retryCamBtn = document.getElementById("papa-retry-cam-btn");
+  const startCamBtn = document.getElementById("papa-start-cam-btn");
+  const camGateEl = document.getElementById("papa-cam-gate");
+  const camGateTitleEl = document.getElementById("papa-cam-gate-title");
+  const camGateMsgEl = document.getElementById("papa-cam-gate-msg");
+  const camGateCardEl = camGateEl ? camGateEl.querySelector(".cam-gate__card") : null;
   const flashFxEl = document.getElementById("papa-flash-fx");
   const txFeedbackEl = document.getElementById("papa-tx-feedback");
 
-  async function startPaparazziCamera() {
+  const papaBroadcaster = LIVECAM
+    ? LIVECAM.createBroadcaster({
+        onStatusChange: ({ statusText }) => {
+          if (camStatusEl && cameraReady) {
+            camStatusEl.textContent = `Kamera piztuta · Zuzenekoa: ${statusText}`;
+          }
+        },
+      })
+    : null;
+
+  function getPaparazziLiveChannelId() {
+    return assignedPapaId === "paparazzi_rosalia" ? "cam_p2" : "cam_p1";
+  }
+
+  function isSecureCameraContext() {
+    if (window.isSecureContext) return true;
+    const h = window.location.hostname;
+    return h === "localhost" || h === "127.0.0.1";
+  }
+
+  function ensureInlineVideoAttrs(el) {
+    if (!el) return;
+    el.muted = true;
+    el.playsInline = true;
+    el.autoplay = true;
+    el.setAttribute("playsinline", "");
+    el.setAttribute("webkit-playsinline", "");
+    el.setAttribute("muted", "");
+  }
+
+  function showPapaCamGate(title, message, isError) {
+    if (camGateTitleEl) camGateTitleEl.textContent = title;
+    if (camGateMsgEl) camGateMsgEl.textContent = message;
+    if (camGateCardEl) camGateCardEl.classList.toggle("is-error", Boolean(isError));
+    if (camGateEl) camGateEl.classList.remove("is-hidden");
+  }
+
+  function hidePapaCamGate() {
+    if (camGateEl) camGateEl.classList.add("is-hidden");
+  }
+
+  async function startPaparazziCamera(isUserTap = false) {
     if (!videoEl) return;
+    ensureInlineVideoAttrs(videoEl);
+
     if (cameraStream) {
       cameraReady = true;
+      hidePapaCamGate();
+      if (papaBroadcaster) {
+        papaBroadcaster.start(getPaparazziLiveChannelId(), cameraStream, videoEl);
+      }
+      return;
+    }
+
+    if (!isSecureCameraContext()) {
+      setCameraFallback(
+        "Kamerak https:// helbide segurua behar du mugikorrean. Ireki gure Netlify https:// esteka.",
+        true
+      );
       return;
     }
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setCameraFallback("Kamerarako baimena behar da (HTTPS beharrezkoa da mugikorrean) · Proba-modua");
+      setCameraFallback(
+        "Nabigatzaile honek ez du kamera onartzen. Ireki Safari (iPhone) edo Chrome (Android).",
+        true
+      );
       return;
     }
 
@@ -158,17 +229,30 @@
       videoEl.srcObject = cameraStream;
       await videoEl.play();
       cameraReady = true;
+      hidePapaCamGate();
       videoEl.classList.remove("is-hidden");
       if (fallbackSceneEl) fallbackSceneEl.classList.add("is-hidden");
       if (retryCamBtn) retryCamBtn.classList.add("is-hidden");
       if (camStatusEl) camStatusEl.textContent = "Kameraren bista konektatuta";
       if (camChipEl) camChipEl.textContent = "KAMERAREN BISTA · AKTIBO";
-    } catch {
-      setCameraFallback("Ezin izan da kamera ireki · Kamerarako baimena behar da");
+      if (papaBroadcaster) {
+        papaBroadcaster.start(getPaparazziLiveChannelId(), cameraStream, videoEl);
+      }
+    } catch (err) {
+      const denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
+      const msg = denied
+        ? "Nabigatzaileak kamera blokeatu du. Eman baimena ezarpenetan eta sakatu «Kamera piztu»."
+        : isUserTap
+        ? "Ezin izan da atzeko kamera ireki. Egiaztatu beste aplikaziorik ez dagoela kamera erabiltzen eta saiatu berriro."
+        : "Sakatu «Kamera piztu» botoia atzeko kamerari baimena emateko.";
+      setCameraFallback(msg, denied || isUserTap);
     }
   }
 
   function stopPaparazziCamera() {
+    if (papaBroadcaster) {
+      papaBroadcaster.stop(true);
+    }
     if (!cameraStream) return;
     cameraStream.getTracks().forEach((t) => t.stop());
     cameraStream = null;
@@ -176,13 +260,18 @@
     if (videoEl) videoEl.srcObject = null;
   }
 
-  function setCameraFallback(message) {
+  function setCameraFallback(message, isError = false) {
     cameraReady = false;
     if (videoEl) videoEl.classList.add("is-hidden");
     if (fallbackSceneEl) fallbackSceneEl.classList.remove("is-hidden");
     if (retryCamBtn) retryCamBtn.classList.remove("is-hidden");
     if (camStatusEl) camStatusEl.textContent = message;
-    if (camChipEl) camChipEl.textContent = "KAMERAREN BISTA · PROBA";
+    if (camChipEl) camChipEl.textContent = "KAMERAREN BISTA · ZAIN";
+    showPapaCamGate(
+      isError ? "Kamerarako baimena behar da" : "Atzeko kamera prest",
+      message,
+      isError
+    );
   }
 
   function captureFrameDataUrl(papa) {
@@ -273,7 +362,169 @@
   }
 
   if (retryCamBtn) {
-    retryCamBtn.addEventListener("click", startPaparazziCamera);
+    retryCamBtn.addEventListener("click", () => startPaparazziCamera(true));
+  }
+  if (startCamBtn) {
+    startCamBtn.addEventListener("click", () => startPaparazziCamera(true));
+  }
+
+  /* ------------------------------------------------------------------
+     OSPETSUAREN KAMERA PRIBATUA (STEALTH ZUZENEKOA · c1 / c2)
+     ------------------------------------------------------------------ */
+  const celebFrameEl = document.getElementById("celeb-frame");
+  const celebRoleTitleEl = document.getElementById("celeb-role-title");
+  const celebStatusBadgeEl = document.getElementById("celeb-status-badge");
+  const celebVideoEl = document.getElementById("celeb-camera-video");
+  const celebSetupCardEl = document.getElementById("celeb-setup-card");
+  const celebStartBtn = document.getElementById("celeb-start-btn");
+  const celebErrorMsgEl = document.getElementById("celeb-error-msg");
+  const celebWakeStatusEl = document.getElementById("celeb-wake-status");
+  const celebStealthLayerEl = document.getElementById("celeb-stealth-layer");
+  const celebStealthConnEl = document.getElementById("celeb-stealth-conn");
+  const celebStealthControlsEl = document.getElementById("celeb-stealth-controls");
+  const celebRetryBtn = document.getElementById("celeb-retry-btn");
+  const celebStopBtn = document.getElementById("celeb-stop-btn");
+
+  let celebStream = null;
+  let lastStealthTapAt = 0;
+
+  const celebBroadcaster = LIVECAM
+    ? LIVECAM.createBroadcaster({
+        onStatusChange: ({ statusText, isOnline }) => {
+          if (celebStatusBadgeEl) {
+            celebStatusBadgeEl.textContent = statusText;
+            celebStatusBadgeEl.classList.toggle("is-live", Boolean(isOnline));
+          }
+          if (celebStealthConnEl) celebStealthConnEl.textContent = statusText;
+        },
+      })
+    : null;
+
+  function renderCelebrityHeader() {
+    const label =
+      assignedCelebId === "rosalia"
+        ? "Ospetsuaren kamera: Rosalía"
+        : "Ospetsuaren kamera: Sebastián Yatra";
+    if (celebRoleTitleEl) celebRoleTitleEl.textContent = label;
+  }
+
+  function showCelebError(msg) {
+    if (!celebErrorMsgEl) return;
+    celebErrorMsgEl.textContent = msg;
+    celebErrorMsgEl.classList.remove("is-hidden");
+  }
+
+  async function startCelebrityLiveStream() {
+    renderCelebrityHeader();
+    if (celebErrorMsgEl) celebErrorMsgEl.classList.add("is-hidden");
+
+    if (!isSecureCameraContext()) {
+      showCelebError(
+        "Kamerak https:// helbide segurua behar du mugikorrean. Ireki gure Netlify https:// esteka."
+      );
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showCelebError(
+        "Nabigatzaile honek ez du kamera onartzen. Erabili Safari (iPhone) edo Chrome (Android)."
+      );
+      return;
+    }
+
+    try {
+      ensureInlineVideoAttrs(celebVideoEl);
+      if (celebStatusBadgeEl) celebStatusBadgeEl.textContent = "Kamerarako baimena eskatzen...";
+      celebStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 640 },
+          height: { ideal: 360 },
+          frameRate: { ideal: 15, max: 20 },
+        },
+        audio: false,
+      });
+
+      if (celebVideoEl) {
+        celebVideoEl.srcObject = celebStream;
+        await celebVideoEl.play();
+      }
+
+      await acquireWakeLock();
+      if (celebWakeStatusEl) {
+        celebWakeStatusEl.textContent = "Pantaila piztuta mantenduko da joko osoan zehar.";
+      }
+
+      if (celebFrameEl) celebFrameEl.dataset.celebState = "stealth";
+      if (celebSetupCardEl) celebSetupCardEl.classList.add("is-hidden");
+      if (celebStealthLayerEl) celebStealthLayerEl.classList.remove("is-hidden");
+      if (celebStealthControlsEl) celebStealthControlsEl.classList.add("is-hidden");
+
+      const channelId = assignedCelebId === "rosalia" ? "cam_c2" : "cam_c1";
+      if (celebBroadcaster) {
+        celebBroadcaster.start(channelId, celebStream, celebVideoEl);
+      }
+    } catch (err) {
+      const denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
+      showCelebError(
+        denied
+          ? "Kamerarako baimena behar da. Baimendu kamera nabigatzailean eta sakatu «Hasi zuzenekoa»."
+          : "Ezin izan da kamera ireki. Egiaztatu beste aplikaziorik ez dagoela kamera erabiltzen eta saiatu berriro."
+      );
+      if (celebStatusBadgeEl) celebStatusBadgeEl.textContent = "Konexiorik gabe";
+    }
+  }
+
+  function stopCelebrityLiveStream() {
+    if (celebBroadcaster) celebBroadcaster.stop(true);
+    if (celebStream) {
+      celebStream.getTracks().forEach((t) => t.stop());
+      celebStream = null;
+    }
+    if (celebVideoEl) celebVideoEl.srcObject = null;
+    if (celebFrameEl) celebFrameEl.dataset.celebState = "ready";
+    if (celebSetupCardEl) celebSetupCardEl.classList.remove("is-hidden");
+    if (celebStealthLayerEl) celebStealthLayerEl.classList.add("is-hidden");
+    if (celebStatusBadgeEl) {
+      celebStatusBadgeEl.textContent = "Zuzeneko irudia itxaroten...";
+      celebStatusBadgeEl.classList.remove("is-live");
+    }
+  }
+
+  if (celebStartBtn) {
+    celebStartBtn.addEventListener("click", startCelebrityLiveStream);
+  }
+  if (celebRetryBtn) {
+    celebRetryBtn.addEventListener("click", (evt) => {
+      evt.stopPropagation();
+      stopCelebrityLiveStream();
+      startCelebrityLiveStream();
+    });
+  }
+  if (celebStopBtn) {
+    celebStopBtn.addEventListener("click", (evt) => {
+      evt.stopPropagation();
+      stopCelebrityLiveStream();
+    });
+  }
+  if (celebStealthLayerEl) {
+    const toggleStealthControls = (evt) => {
+      if (evt.target && evt.target.closest && evt.target.closest("button")) return;
+      if (celebStealthControlsEl) {
+        celebStealthControlsEl.classList.toggle("is-hidden");
+      }
+    };
+    celebStealthLayerEl.addEventListener("dblclick", toggleStealthControls);
+    celebStealthLayerEl.addEventListener("touchend", (evt) => {
+      if (evt.target && evt.target.closest && evt.target.closest("button")) return;
+      const now = Date.now();
+      if (now - lastStealthTapAt < 350) {
+        toggleStealthControls(evt);
+        lastStealthTapAt = 0;
+      } else {
+        lastStealthTapAt = now;
+      }
+    });
   }
 
   /* ------------------------------------------------------------------
@@ -317,11 +568,20 @@
   document.addEventListener("visibilitychange", () => {
     if (
       document.visibilityState === "visible" &&
-      (currentView === "paparazzi" || currentView === "pantalla")
+      (currentView === "paparazzi" || currentView === "celebrity" || currentView === "pantalla")
     ) {
       acquireWakeLock();
     }
   });
+
+  const opsCamerasGridEl = document.getElementById("ops-cameras-grid");
+  const opsToggleCamsBtn = document.getElementById("ops-toggle-cams-btn");
+  const opsMonitorGrid = LIVECAM
+    ? LIVECAM.createMonitorGrid({
+        containerEl: opsCamerasGridEl,
+        collapseBtn: opsToggleCamsBtn,
+      })
+    : null;
 
   /* ------------------------------------------------------------------
      NAVEGACIÓN ENTRE VISTAS
@@ -331,6 +591,9 @@
       currentView = LOCKED_ROLES[lockedRole].view;
       if (LOCKED_ROLES[lockedRole].papaId) {
         assignedPapaId = LOCKED_ROLES[lockedRole].papaId;
+      }
+      if (LOCKED_ROLES[lockedRole].celebId) {
+        assignedCelebId = LOCKED_ROLES[lockedRole].celebId;
       }
     } else {
       currentView = views[viewKey] ? viewKey : "landing";
@@ -364,13 +627,29 @@
     });
 
     if (currentView === "paparazzi") {
-      startPaparazziCamera();
+      stopCelebrityLiveStream();
+      if (opsMonitorGrid) opsMonitorGrid.stop();
+      startPaparazziCamera(false);
       acquireWakeLock();
+    } else if (currentView === "celebrity") {
+      stopPaparazziCamera();
+      if (opsMonitorGrid) opsMonitorGrid.stop();
+      renderCelebrityHeader();
+      acquireWakeLock();
+    } else if (currentView === "realizacion") {
+      stopPaparazziCamera();
+      stopCelebrityLiveStream();
+      releaseWakeLock();
+      if (opsMonitorGrid) opsMonitorGrid.start();
     } else if (currentView === "pantalla") {
       stopPaparazziCamera();
+      stopCelebrityLiveStream();
+      if (opsMonitorGrid) opsMonitorGrid.stop();
       acquireWakeLock();
     } else {
       stopPaparazziCamera();
+      stopCelebrityLiveStream();
+      if (opsMonitorGrid) opsMonitorGrid.stop();
       releaseWakeLock();
     }
 
@@ -419,6 +698,9 @@
       if (lockedRole) return;
       assignedPapaId = btn.dataset.papaRole;
       localStorage.setItem(ROLE_STORAGE_KEY, assignedPapaId);
+      if (cameraStream && papaBroadcaster) {
+        papaBroadcaster.start(getPaparazziLiveChannelId(), cameraStream, videoEl);
+      }
       renderPaparazziView(syncClient.getState());
     });
   });
@@ -1237,6 +1519,16 @@
         title: "2. paparazzia",
         subtitle: "Helburua: Rosalía",
         url: `${baseOrigin}/?role=p2`,
+      },
+      {
+        title: "Ospetsuaren kamera: Sebastián Yatra",
+        subtitle: "Zuzeneko kamera pribatua",
+        url: `${baseOrigin}/?role=c1`,
+      },
+      {
+        title: "Ospetsuaren kamera: Rosalía",
+        subtitle: "Zuzeneko kamera pribatua",
+        url: `${baseOrigin}/?role=c2`,
       },
       {
         title: "Aretoko pantaila erraldoia",

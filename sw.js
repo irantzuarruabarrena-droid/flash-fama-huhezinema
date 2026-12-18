@@ -2,7 +2,7 @@
    SERVICE WORKER — FLASH & FAMA: AFTERPARTY HUHEZI ZINEMA (PWA OFFLINE)
    ========================================================================== */
 
-const CACHE_NAME = "flash-fama-shell-v6";
+const CACHE_NAME = "flash-fama-shell-v7";
 
 const PRECACHE_URLS = [
   "/",
@@ -11,6 +11,7 @@ const PRECACHE_URLS = [
   "/mock-data.js",
   "/state.js",
   "/sync.js",
+  "/livecam.js",
   "/qr.js",
   "/app.js",
   "/manifest.webmanifest",

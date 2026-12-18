@@ -2578,3 +2578,425 @@ body.is-role-locked[data-active-view="paparazzi"] #papa-role-toolbar {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+@media (min-width: 540px) {
+  .ops-qr-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ==========================================================================
+   KAMERA PIZTEKO BOTOI HANDIA ETA ZUZENEKO 2x2 KAMERAK
+   ========================================================================== */
+
+.btn--lg {
+  min-height: 54px;
+  font-size: 1rem;
+  border-radius: 14px;
+}
+
+.cam-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 3, 6, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.cam-gate__card {
+  width: 100%;
+  max-width: 340px;
+  padding: 22px 18px;
+  border-radius: 18px;
+  background: #0a0b11;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  text-align: center;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
+}
+
+.cam-gate__icon {
+  display: inline-block;
+  font-size: 2rem;
+  margin-bottom: 6px;
+}
+
+.cam-gate__card h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+}
+
+.cam-gate__card p {
+  margin: 0 0 14px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #d1d5db;
+}
+
+.cam-gate__card.is-error {
+  border-color: rgba(225, 29, 72, 0.65);
+  background: #14070b;
+}
+
+.cam-gate__card.is-error p {
+  color: #fecdd3;
+}
+
+.cam-gate__sub {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* OSPETSUAREN KAMERA PRIBATUA (STEALTH MODE) */
+.celebrity-shell.view--active {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #010102;
+}
+
+.celeb-frame {
+  flex: 1;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: #010102;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.celeb-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  background: #030305;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.celeb-target__kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: #71717a;
+}
+
+.celeb-target__name {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  color: #e4e4e7;
+}
+
+.celeb-status-pill {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #a1a1aa;
+}
+
+.celeb-status-pill.is-live {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+.celeb-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #010102;
+}
+
+.celeb-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.18;
+}
+
+.celeb-frame[data-celeb-state="stealth"] .celeb-video {
+  opacity: 0.02;
+}
+
+.celeb-frame[data-celeb-state="stealth"] .celeb-topbar {
+  opacity: 0.18;
+}
+
+.celeb-setup-card {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  padding: 20px;
+}
+
+.celeb-setup-card__inner {
+  padding: 24px 20px;
+  border-radius: 18px;
+  background: rgba(10, 11, 17, 0.94);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  text-align: center;
+}
+
+.celeb-setup-card__badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  color: #fde68a;
+  margin-bottom: 10px;
+}
+
+.celeb-setup-card__inner h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+}
+
+.celeb-setup-card__inner p {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: #d1d5db;
+}
+
+.celeb-error-msg {
+  margin: 14px 0 0 !important;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(225, 29, 72, 0.18);
+  border: 1px solid rgba(225, 29, 72, 0.5);
+  color: #fecdd3 !important;
+  font-size: 0.84rem !important;
+}
+
+.celeb-wake-note {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+
+.celeb-stealth-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #000000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.celeb-stealth-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.celeb-stealth-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.55);
+}
+
+.celeb-stealth-conn {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.celeb-stealth-hint {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.16);
+  margin-top: 14px;
+}
+
+.celeb-stealth-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ERREALIZAZIO-PANELA: 2x2 ZUZENEKO KAMERAK */
+.ops-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ops-cameras-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+
+.ops-cameras-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 680px) {
+  .ops-cameras-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.cam-tile {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.cam-tile.is-expanded {
+  grid-column: 1 / -1;
+}
+
+.cam-tile__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.cam-tile__role {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.cam-tile__title {
+  margin: 2px 0 0;
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+}
+
+.cam-status-pill {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.cam-tile[data-cam-status="online"] .cam-status-pill {
+  background: var(--emerald-soft);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.cam-tile[data-cam-status="offline"] .cam-status-pill {
+  background: var(--crimson-soft);
+  color: #fda4af;
+  border: 1px solid rgba(225, 29, 72, 0.45);
+}
+
+.cam-tile__stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #040407;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cam-tile__video,
+.cam-tile__frame {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cam-tile__placeholder {
+  padding: 16px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.cam-tile__placeholder span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  margin-bottom: 4px;
+}
+
+.cam-tile__placeholder small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.cam-tile__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #0e1018;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.cam-audio-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cam-audio-state {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.btn.is-audio-on {
+  background: var(--amber-soft);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fde68a;
+}

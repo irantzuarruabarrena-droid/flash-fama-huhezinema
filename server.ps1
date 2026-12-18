@@ -165,6 +165,126 @@ function New-InitialState {
 $script:GameState = New-InitialState
 $script:SseClients = New-Object System.Collections.ArrayList
 
+function New-RtcChannel($id) {
+  return @{
+    channelId = $id
+    sessionId = $null
+    offer = $null
+    broadcasterCandidates = New-Object System.Collections.ArrayList
+    answer = $null
+    answerSessionId = $null
+    viewerId = $null
+    viewerCandidates = New-Object System.Collections.ArrayList
+    restartForViewerId = $null
+    audioRequested = $false
+    mode = "idle"
+    frameUrl = ""
+    frameSeq = 0
+    broadcasterSeenAt = $null
+    viewerSeenAt = $null
+  }
+}
+
+$script:RtcChannels = @{
+  cam_c1 = New-RtcChannel "cam_c1"
+  cam_c2 = New-RtcChannel "cam_c2"
+  cam_p1 = New-RtcChannel "cam_p1"
+  cam_p2 = New-RtcChannel "cam_p2"
+}
+
+function Invoke-RtcAction($body, [long]$nowMs) {
+  if ($null -eq $body -or -not $body.ContainsKey("channelId")) { return $false }
+  $cid = [string]$body["channelId"]
+  if (-not $script:RtcChannels.ContainsKey($cid)) { return $false }
+  $ch = $script:RtcChannels[$cid]
+  $act = if ($body.ContainsKey("action")) { [string]$body["action"] } else { "" }
+
+  switch ($act) {
+    "offer" {
+      $ch["sessionId"] = if ($body.ContainsKey("sessionId") -and $body["sessionId"]) { [string]$body["sessionId"] } else { "s-$nowMs" }
+      $ch["offer"] = $body["offer"]
+      $ch["broadcasterCandidates"] = New-Object System.Collections.ArrayList
+      if ($body.ContainsKey("candidates") -and $null -ne $body["candidates"]) {
+        foreach ($c in $body["candidates"]) { [void]$ch["broadcasterCandidates"].Add($c) }
+      }
+      $ch["answer"] = $null
+      $ch["answerSessionId"] = $null
+      $ch["viewerCandidates"] = New-Object System.Collections.ArrayList
+      $ch["mode"] = "webrtc"
+      $ch["broadcasterSeenAt"] = $nowMs
+      return $true
+    }
+    "answer" {
+      if ($null -eq $ch["sessionId"]) { return $false }
+      if ($body.ContainsKey("sessionId") -and [string]$body["sessionId"] -ne $ch["sessionId"]) { return $false }
+      $ch["answer"] = $body["answer"]
+      $ch["answerSessionId"] = $ch["sessionId"]
+      if ($body.ContainsKey("viewerId")) { $ch["viewerId"] = $body["viewerId"] }
+      $ch["viewerSeenAt"] = $nowMs
+      return $true
+    }
+    "ice" {
+      $list = New-Object System.Collections.ArrayList
+      if ($body.ContainsKey("candidates") -and $null -ne $body["candidates"]) {
+        foreach ($c in $body["candidates"]) { [void]$list.Add($c) }
+      } elseif ($body.ContainsKey("candidate") -and $null -ne $body["candidate"]) {
+        [void]$list.Add($body["candidate"])
+      }
+      if ($list.Count -eq 0) { return $false }
+      $role = if ($body.ContainsKey("role")) { [string]$body["role"] } else { "" }
+      if ($role -eq "broadcaster") {
+        foreach ($c in $list) { [void]$ch["broadcasterCandidates"].Add($c) }
+        $ch["broadcasterSeenAt"] = $nowMs
+        return $true
+      } elseif ($role -eq "viewer") {
+        foreach ($c in $list) { [void]$ch["viewerCandidates"].Add($c) }
+        $ch["viewerSeenAt"] = $nowMs
+        return $true
+      }
+      return $false
+    }
+    "frame" {
+      if ($body.ContainsKey("sessionId") -and $body["sessionId"]) {
+        if ($null -ne $ch["sessionId"] -and [string]$body["sessionId"] -ne $ch["sessionId"]) { return $false }
+        if ($null -eq $ch["sessionId"]) { $ch["sessionId"] = [string]$body["sessionId"] }
+      }
+      $ch["mode"] = "frame"
+      $ch["frameUrl"] = if ($body.ContainsKey("frameUrl")) { [string]$body["frameUrl"] } else { "" }
+      $ch["frameSeq"] = [int]$ch["frameSeq"] + 1
+      $ch["broadcasterSeenAt"] = $nowMs
+      return $true
+    }
+    "heartbeat" {
+      $ch["broadcasterSeenAt"] = $nowMs
+      if ($body.ContainsKey("mode") -and $body["mode"]) { $ch["mode"] = [string]$body["mode"] }
+      return $true
+    }
+    "audio" {
+      $ch["audioRequested"] = [bool]$body["audioRequested"]
+      $ch["viewerSeenAt"] = $nowMs
+      return $true
+    }
+    "request_restart" {
+      $ch["restartForViewerId"] = if ($body.ContainsKey("viewerId")) { [string]$body["viewerId"] } else { "v-$nowMs" }
+      $ch["viewerSeenAt"] = $nowMs
+      return $true
+    }
+    "stop" {
+      $ch["sessionId"] = $null
+      $ch["offer"] = $null
+      $ch["answer"] = $null
+      $ch["answerSessionId"] = $null
+      $ch["broadcasterCandidates"] = New-Object System.Collections.ArrayList
+      $ch["viewerCandidates"] = New-Object System.Collections.ArrayList
+      $ch["frameUrl"] = ""
+      $ch["mode"] = "idle"
+      $ch["broadcasterSeenAt"] = 0
+      return $true
+    }
+  }
+  return $false
+}
+
 function Get-GeneratedHeadline($targetCelebrity, $level) {
   $lvl = [Math]::Max(1, [Math]::Min(4, [int]$level))
   if ($HEADLINE_TEMPLATES.ContainsKey($targetCelebrity)) {
@@ -591,6 +711,7 @@ function Read-HttpRequest($stream) {
   return @{
     Method = $method
     Path = $path
+    RawPath = $rawPath
     Body = $bodyText
   }
 }
@@ -663,6 +784,27 @@ try {
         elseif ($req.Method -eq "GET" -and $req.Path -eq "/api/state") {
           [void](Invoke-StateTick (Get-NowMs))
           $json = ConvertTo-StateJson $script:GameState
+          Send-HttpResponse $stream 200 "OK" "application/json; charset=utf-8" ([System.Text.Encoding]::UTF8.GetBytes($json))
+        }
+        elseif ($req.Method -eq "GET" -and $req.Path -eq "/api/rtc") {
+          $nowMs = Get-NowMs
+          if ($req.RawPath -match "channelId=([^&]+)") {
+            $cid = [System.Uri]::UnescapeDataString($Matches[1])
+            $chObj = if ($script:RtcChannels.ContainsKey($cid)) { $script:RtcChannels[$cid] } else { New-RtcChannel $cid }
+            $json = ConvertTo-StateJson @{ channel = $chObj; serverNow = $nowMs }
+            Send-HttpResponse $stream 200 "OK" "application/json; charset=utf-8" ([System.Text.Encoding]::UTF8.GetBytes($json))
+          } else {
+            $json = ConvertTo-StateJson @{ channels = $script:RtcChannels; serverNow = $nowMs }
+            Send-HttpResponse $stream 200 "OK" "application/json; charset=utf-8" ([System.Text.Encoding]::UTF8.GetBytes($json))
+          }
+        }
+        elseif ($req.Method -eq "POST" -and $req.Path -eq "/api/rtc") {
+          $parsed = $Serializer.DeserializeObject($req.Body)
+          $nowMs = Get-NowMs
+          $changed = Invoke-RtcAction $parsed $nowMs
+          $cid = if ($parsed.ContainsKey("channelId")) { [string]$parsed["channelId"] } else { "" }
+          $chObj = if ($script:RtcChannels.ContainsKey($cid)) { $script:RtcChannels[$cid] } else { $null }
+          $json = ConvertTo-StateJson @{ ok = $true; changed = $changed; channel = $chObj; serverNow = $nowMs }
           Send-HttpResponse $stream 200 "OK" "application/json; charset=utf-8" ([System.Text.Encoding]::UTF8.GetBytes($json))
         }
         elseif ($req.Method -eq "POST" -and $req.Path -eq "/api/action") {

@@ -488,6 +488,130 @@ function jsonResponse(data, status = 200) {
   });
 }
 
+const RTC_CHANNELS = ["cam_c1", "cam_c2", "cam_p1", "cam_p2"];
+
+function createEmptyRtcChannel(channelId) {
+  return {
+    channelId,
+    sessionId: null,
+    offer: null,
+    broadcasterCandidates: [],
+    answer: null,
+    answerSessionId: null,
+    viewerId: null,
+    viewerCandidates: [],
+    restartForViewerId: null,
+    audioRequested: false,
+    mode: "idle",
+    frameUrl: "",
+    frameSeq: 0,
+    broadcasterSeenAt: null,
+    viewerSeenAt: null,
+  };
+}
+
+function applyRtcPayload(channel, body, nowMs) {
+  const act = body && body.action;
+  if (!act) return false;
+
+  switch (act) {
+    case "offer": {
+      channel.sessionId = String(body.sessionId || `s-${nowMs}`);
+      channel.offer = body.offer || null;
+      channel.broadcasterCandidates = Array.isArray(body.candidates) ? body.candidates : [];
+      channel.answer = null;
+      channel.answerSessionId = null;
+      channel.viewerCandidates = [];
+      channel.mode = "webrtc";
+      channel.broadcasterSeenAt = nowMs;
+      return true;
+    }
+    case "answer": {
+      if (!channel.sessionId || (body.sessionId && body.sessionId !== channel.sessionId)) {
+        return false;
+      }
+      channel.answer = body.answer || null;
+      channel.answerSessionId = channel.sessionId;
+      channel.viewerId = body.viewerId || channel.viewerId;
+      channel.viewerSeenAt = nowMs;
+      return true;
+    }
+    case "ice": {
+      const list = Array.isArray(body.candidates)
+        ? body.candidates
+        : body.candidate
+        ? [body.candidate]
+        : [];
+      if (!list.length) return false;
+      if (body.role === "broadcaster") {
+        if (body.sessionId && channel.sessionId && body.sessionId !== channel.sessionId) {
+          return false;
+        }
+        channel.broadcasterCandidates = channel.broadcasterCandidates.concat(list).slice(-40);
+        channel.broadcasterSeenAt = nowMs;
+        return true;
+      }
+      if (body.role === "viewer") {
+        if (body.sessionId && channel.sessionId && body.sessionId !== channel.sessionId) {
+          return false;
+        }
+        channel.viewerCandidates = channel.viewerCandidates.concat(list).slice(-40);
+        channel.viewerSeenAt = nowMs;
+        return true;
+      }
+      return false;
+    }
+    case "frame": {
+      if (body.sessionId && channel.sessionId && body.sessionId !== channel.sessionId) {
+        return false;
+      }
+      if (body.sessionId && !channel.sessionId) {
+        channel.sessionId = String(body.sessionId);
+      }
+      channel.mode = "frame";
+      channel.frameUrl = String(body.frameUrl || "");
+      channel.frameSeq = Number(channel.frameSeq || 0) + 1;
+      channel.broadcasterSeenAt = nowMs;
+      return true;
+    }
+    case "heartbeat": {
+      if (body.sessionId && channel.sessionId && body.sessionId !== channel.sessionId) {
+        return false;
+      }
+      channel.broadcasterSeenAt = nowMs;
+      if (body.mode) channel.mode = String(body.mode);
+      return true;
+    }
+    case "audio": {
+      channel.audioRequested = Boolean(body.audioRequested);
+      channel.viewerSeenAt = nowMs;
+      return true;
+    }
+    case "request_restart": {
+      channel.restartForViewerId = String(body.viewerId || `v-${nowMs}`);
+      channel.viewerSeenAt = nowMs;
+      return true;
+    }
+    case "stop": {
+      if (body.sessionId && channel.sessionId && body.sessionId !== channel.sessionId) {
+        return false;
+      }
+      channel.sessionId = null;
+      channel.offer = null;
+      channel.answer = null;
+      channel.answerSessionId = null;
+      channel.broadcasterCandidates = [];
+      channel.viewerCandidates = [];
+      channel.frameUrl = "";
+      channel.mode = "idle";
+      channel.broadcasterSeenAt = 0;
+      return true;
+    }
+    default:
+      return false;
+  }
+}
+
 export default async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, {
@@ -503,6 +627,69 @@ export default async (req) => {
   const url = new URL(req.url);
   const store = getStore({ name: "flash-fama-session", consistency: "strong" });
   const now = Date.now();
+
+  if (url.pathname.endsWith("/rtc")) {
+    if (req.method === "GET") {
+      const channelId = url.searchParams.get("channelId");
+      if (channelId && RTC_CHANNELS.includes(channelId)) {
+        const ch =
+          (await store.get(`rtc_${channelId}`, { type: "json", consistency: "strong" })) ||
+          createEmptyRtcChannel(channelId);
+        return jsonResponse({ channel: ch, serverNow: now });
+      }
+      const channels = {};
+      await Promise.all(
+        RTC_CHANNELS.map(async (id) => {
+          channels[id] =
+            (await store.get(`rtc_${id}`, { type: "json", consistency: "strong" })) ||
+            createEmptyRtcChannel(id);
+        })
+      );
+      return jsonResponse({ channels, serverNow: now });
+    }
+
+    if (req.method === "POST") {
+      let body = null;
+      try {
+        body = await req.json();
+      } catch {
+        return jsonResponse({ ok: false, error: "JSON baliogabea" }, 400);
+      }
+
+      const channelId = body && body.channelId;
+      if (!channelId || !RTC_CHANNELS.includes(channelId)) {
+        return jsonResponse({ ok: false, error: "Kanal baliogabea" }, 400);
+      }
+
+      const blobKey = `rtc_${channelId}`;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const entry = await store.getWithMetadata(blobKey, {
+          type: "json",
+          consistency: "strong",
+        });
+        const existingEtag = entry ? entry.etag : null;
+        const ch = entry && entry.data ? entry.data : createEmptyRtcChannel(channelId);
+        const changed = applyRtcPayload(ch, body, Date.now());
+        if (!changed) {
+          return jsonResponse({ ok: true, changed: false, channel: ch, serverNow: Date.now() });
+        }
+        const writeOpts = existingEtag
+          ? { onlyIfMatch: existingEtag }
+          : { onlyIfNew: true };
+        const writeRes = await store.setJSON(blobKey, ch, writeOpts);
+        if (writeRes && writeRes.modified) {
+          return jsonResponse({ ok: true, changed: true, channel: ch, serverNow: Date.now() });
+        }
+      }
+
+      const latest =
+        (await store.get(blobKey, { type: "json", consistency: "strong" })) ||
+        createEmptyRtcChannel(channelId);
+      const changed = applyRtcPayload(latest, body, Date.now());
+      if (changed) await store.setJSON(blobKey, latest);
+      return jsonResponse({ ok: true, changed, channel: latest, serverNow: Date.now() });
+    }
+  }
 
   if (req.method === "GET" && url.pathname.endsWith("/state")) {
     const entry = await store.getWithMetadata("state", {
