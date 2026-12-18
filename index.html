@@ -452,6 +452,23 @@
        2. BISTA: ERREALIZAZIO-PANELA (TABLETA / OPERADOREA)
        ========================================================= -->
   <section id="view-realizacion" class="view realizacion-shell" aria-label="Errealizazio-panela">
+    <!-- Argazki berriaren jakinarazpen flotatzailea -->
+    <div id="ops-photo-toast" class="ops-toast is-hidden" role="status" aria-live="polite">
+      <img id="ops-toast-thumb" class="ops-toast__thumb" src="" alt="Jasotako argazkiaren aurrebista" />
+      <div class="ops-toast__body">
+        <strong id="ops-toast-title">📸 Argazki berria jaso da!</strong>
+        <span id="ops-toast-meta">1. paparazzia · Sebastián Yatra</span>
+      </div>
+      <div class="ops-toast__actions">
+        <button type="button" id="ops-toast-jump-btn" class="btn btn--sm btn--emerald">
+          Ikusi / Balioztatu
+        </button>
+        <button type="button" id="ops-toast-close-btn" class="btn btn--sm btn--ghost" aria-label="Itxi">
+          Itxi
+        </button>
+      </div>
+    </div>
+
     <!-- Operadorearen goiko barra -->
     <header class="ops-topbar">
       <div class="ops-brand">
@@ -488,6 +505,23 @@
           <button type="button" id="ops-btn-start" class="btn btn--sm btn--emerald">Hasi</button>
           <button type="button" id="ops-btn-pause" class="btn btn--sm btn--ghost">Pausatu</button>
           <button type="button" id="ops-btn-reset" class="btn btn--sm btn--ghost">Berrezarri</button>
+          <button
+            type="button"
+            id="ops-sound-toggle"
+            class="btn btn--sm btn--ghost ops-sound-btn"
+            aria-pressed="true"
+            title="Argazki berrien soinu-abisua piztu edo isildu"
+          >
+            🔔 Soinua: Piztuta
+          </button>
+          <button
+            type="button"
+            id="ops-top-pending-btn"
+            class="ops-top-pending is-hidden"
+            title="Joan jasotako argazkien ilarara"
+          >
+            📷 Argazkiak: <strong id="ops-top-pending-count">0</strong>
+          </button>
           <button
             type="button"
             id="ops-btn-new-match"
@@ -527,7 +561,7 @@
           </div>
         </section>
 
-        <section class="ops-queue-panel" aria-label="Jasotako argazkien ilara">
+        <section id="ops-queue-section" class="ops-queue-panel" aria-label="Jasotako argazkien ilara">
           <div class="panel-heading">
             <div>
               <h2>Jasotako argazkien ilara</h2>

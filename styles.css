@@ -3013,3 +3013,136 @@ body.is-role-locked[data-active-view="paparazzi"] #papa-role-toolbar {
   border-color: rgba(245, 158, 11, 0.55);
   color: #fde68a;
 }
+
+/* ==========================================================================
+   ARGAZKI BERRIEN JAKINARAZPENAK (TOAST, TXAPA PULTSATZAILEA, DISTIRA)
+   ========================================================================== */
+
+.ops-toast {
+  position: fixed;
+  top: calc(16px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 220;
+  width: min(640px, calc(100vw - 24px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(14, 17, 26, 0.96);
+  backdrop-filter: blur(14px);
+  border: 2px solid rgba(244, 63, 94, 0.85);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.8), 0 0 28px rgba(225, 29, 72, 0.35);
+  animation: toastSlideDown 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes toastSlideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -18px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.ops-toast__thumb {
+  width: 68px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #050508;
+  flex-shrink: 0;
+}
+
+.ops-toast__body {
+  flex: 1;
+  min-width: 170px;
+}
+
+.ops-toast__body strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.96rem;
+  color: #fff;
+}
+
+.ops-toast__body span {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: #fde68a;
+}
+
+.ops-toast__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@keyframes badgeRedPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.7);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(225, 29, 72, 0);
+    transform: scale(1.04);
+  }
+}
+
+.count-pill.is-pulsing {
+  background: var(--crimson);
+  color: #ffffff;
+  border-color: #fda4af;
+  font-weight: 800;
+  animation: badgeRedPulse 1.4s ease-in-out infinite;
+}
+
+.ops-top-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid #fda4af;
+  background: var(--crimson);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  animation: badgeRedPulse 1.4s ease-in-out infinite;
+}
+
+.ops-sound-btn.is-muted {
+  opacity: 0.68;
+  border-color: rgba(225, 29, 72, 0.45);
+  color: #fda4af;
+}
+
+@keyframes photoCardGlow {
+  0% {
+    border-color: #fb7185;
+    box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.65), 0 0 28px rgba(225, 29, 72, 0.55);
+  }
+  50% {
+    border-color: #fbbf24;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.55), 0 0 34px rgba(245, 158, 11, 0.45);
+  }
+  100% {
+    border-color: #fb7185;
+    box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.5), 0 0 24px rgba(225, 29, 72, 0.4);
+  }
+}
+
+.photo-card--highlight {
+  animation: photoSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    photoCardGlow 1.15s ease-in-out 4;
+  border-color: #fb7185;
+}

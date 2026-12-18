@@ -2,7 +2,7 @@
    SERVICE WORKER — FLASH & FAMA: HUHEZINEMA AFTERPARTY (PWA OFFLINE)
    ========================================================================== */
 
-const CACHE_NAME = "flash-fama-shell-v8";
+const CACHE_NAME = "flash-fama-shell-v9";
 
 const PRECACHE_URLS = [
   "/",

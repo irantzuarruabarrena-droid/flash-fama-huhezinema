@@ -864,11 +864,163 @@
   const opsBtnNewMatch = document.getElementById("ops-btn-new-match");
   const opsWinPapaBtn = document.getElementById("ops-win-paparazzis");
   const opsWinFamososBtn = document.getElementById("ops-win-famosos");
+  const opsSoundToggleBtn = document.getElementById("ops-sound-toggle");
+  const opsTopPendingBtn = document.getElementById("ops-top-pending-btn");
+  const opsTopPendingCountEl = document.getElementById("ops-top-pending-count");
+  const opsQueueSectionEl = document.getElementById("ops-queue-section");
+  const opsPhotoToastEl = document.getElementById("ops-photo-toast");
+  const opsToastThumbEl = document.getElementById("ops-toast-thumb");
+  const opsToastTitleEl = document.getElementById("ops-toast-title");
+  const opsToastMetaEl = document.getElementById("ops-toast-meta");
+  const opsToastJumpBtn = document.getElementById("ops-toast-jump-btn");
+  const opsToastCloseBtn = document.getElementById("ops-toast-close-btn");
 
   let lastQueueSignature = "";
   let lastMissionsSignature = "";
   let queueInitialized = false;
   const seenPhotoIds = new Set();
+  const highlightedPhotoIds = new Set();
+  let toastHideTimer = null;
+  let lastToastPhotoId = null;
+
+  const OPS_MUTE_STORAGE_KEY = "flash_fama_ops_sound_muted_v1";
+  let opsSoundMuted = localStorage.getItem(OPS_MUTE_STORAGE_KEY) === "1";
+  let opsAudioCtx = null;
+
+  function ensureOpsAudioCtx() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!opsAudioCtx) {
+      try {
+        opsAudioCtx = new AudioCtx();
+      } catch {
+        return null;
+      }
+    }
+    if (opsAudioCtx.state === "suspended") {
+      opsAudioCtx.resume().catch(() => {});
+    }
+    return opsAudioCtx;
+  }
+
+  function playNewPhotoAlertSound() {
+    if (opsSoundMuted) return;
+    const ctx = ensureOpsAudioCtx();
+    if (!ctx) return;
+
+    try {
+      const t = ctx.currentTime;
+
+      // Kamera-obturadorearen klik laburra
+      const clickOsc = ctx.createOscillator();
+      const clickGain = ctx.createGain();
+      clickOsc.type = "triangle";
+      clickOsc.frequency.setValueAtTime(1600, t);
+      clickOsc.frequency.exponentialRampToValueAtTime(280, t + 0.045);
+      clickGain.gain.setValueAtTime(0.18, t);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      clickOsc.connect(clickGain);
+      clickGain.connect(ctx.destination);
+      clickOsc.start(t);
+      clickOsc.stop(t + 0.055);
+
+      // Jakinarazpen-soinu argia ("ping" bikoitza)
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(880, t + 0.06);
+      osc1.frequency.setValueAtTime(1318.5, t + 0.14);
+      gain1.gain.setValueAtTime(0.001, t + 0.06);
+      gain1.gain.linearRampToValueAtTime(0.22, t + 0.075);
+      gain1.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+      osc1.connect(gain1);
+      gain1.connect(ctx.destination);
+      osc1.start(t + 0.06);
+      osc1.stop(t + 0.44);
+    } catch {}
+  }
+
+  function updateSoundToggleUi() {
+    if (!opsSoundToggleBtn) return;
+    opsSoundToggleBtn.classList.toggle("is-muted", opsSoundMuted);
+    opsSoundToggleBtn.setAttribute("aria-pressed", String(!opsSoundMuted));
+    opsSoundToggleBtn.textContent = opsSoundMuted
+      ? "🔇 Soinua: Isilduta"
+      : "🔔 Soinua: Piztuta";
+  }
+
+  if (views.realizacion) {
+    views.realizacion.addEventListener(
+      "pointerdown",
+      () => {
+        ensureOpsAudioCtx();
+      },
+      { passive: true }
+    );
+  }
+
+  if (opsSoundToggleBtn) {
+    updateSoundToggleUi();
+    opsSoundToggleBtn.addEventListener("click", () => {
+      opsSoundMuted = !opsSoundMuted;
+      localStorage.setItem(OPS_MUTE_STORAGE_KEY, opsSoundMuted ? "1" : "0");
+      updateSoundToggleUi();
+      if (!opsSoundMuted) {
+        ensureOpsAudioCtx();
+        playNewPhotoAlertSound();
+      }
+    });
+  }
+
+  function scrollToPhotoQueue(photoId) {
+    const targetCard = photoId
+      ? opsPhotoQueueEl && opsPhotoQueueEl.querySelector(`[data-photo-card-id="${photoId}"]`)
+      : null;
+    const scrollTarget = targetCard || opsQueueSectionEl || opsPhotoQueueEl;
+    if (scrollTarget && scrollTarget.scrollIntoView) {
+      scrollTarget.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function hideOpsPhotoToast() {
+    clearTimeout(toastHideTimer);
+    if (opsPhotoToastEl) opsPhotoToastEl.classList.add("is-hidden");
+  }
+
+  function showOpsPhotoToast(photo) {
+    if (!opsPhotoToastEl || !photo) return;
+    lastToastPhotoId = photo.id;
+    if (opsToastThumbEl) {
+      if (photo.imageUrl) {
+        opsToastThumbEl.src = photo.imageUrl;
+        opsToastThumbEl.classList.remove("is-hidden");
+      } else {
+        opsToastThumbEl.classList.add("is-hidden");
+      }
+    }
+    if (opsToastTitleEl) {
+      opsToastTitleEl.textContent = `📸 Argazki berria jaso da: ${photo.paparazziLabel}!`;
+    }
+    if (opsToastMetaEl) {
+      opsToastMetaEl.textContent = `Helburua: ${photo.targetCelebrity} · #${photo.shotNumber} argazkia (${photo.timeDisplay || ""})`;
+    }
+    opsPhotoToastEl.classList.remove("is-hidden");
+    clearTimeout(toastHideTimer);
+    toastHideTimer = setTimeout(hideOpsPhotoToast, 4800);
+  }
+
+  if (opsToastJumpBtn) {
+    opsToastJumpBtn.addEventListener("click", () => {
+      scrollToPhotoQueue(lastToastPhotoId);
+      hideOpsPhotoToast();
+    });
+  }
+  if (opsToastCloseBtn) {
+    opsToastCloseBtn.addEventListener("click", hideOpsPhotoToast);
+  }
+  if (opsTopPendingBtn) {
+    opsTopPendingBtn.addEventListener("click", () => scrollToPhotoQueue(null));
+  }
 
   actTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
@@ -973,7 +1125,42 @@
     // Jasotako argazkien ilara
     const pendingCount = state.photos.filter((p) => p.status === "pending").length;
     if (opsPendingPillEl) {
-      opsPendingPillEl.textContent = `${pendingCount} zain`;
+      opsPendingPillEl.textContent =
+        pendingCount > 0 ? `${pendingCount} zain berrikusteko` : "0 zain";
+      opsPendingPillEl.classList.toggle("is-pulsing", pendingCount > 0);
+    }
+    if (opsTopPendingBtn && opsTopPendingCountEl) {
+      opsTopPendingCountEl.textContent = String(pendingCount);
+      opsTopPendingBtn.classList.toggle("is-hidden", pendingCount === 0);
+    }
+
+    const newlyArrivedPhotos = [];
+    if (queueInitialized) {
+      for (const p of state.photos) {
+        if (!seenPhotoIds.has(p.id)) {
+          seenPhotoIds.add(p.id);
+          if (p.status === "pending") {
+            newlyArrivedPhotos.push(p);
+            highlightedPhotoIds.add(p.id);
+            const removeId = p.id;
+            setTimeout(() => {
+              highlightedPhotoIds.delete(removeId);
+            }, 4800);
+          }
+        }
+      }
+    } else {
+      state.photos.forEach((p) => seenPhotoIds.add(p.id));
+    }
+
+    if (newlyArrivedPhotos.length > 0) {
+      showOpsPhotoToast(newlyArrivedPhotos[0]);
+      playNewPhotoAlertSound();
+    }
+
+    if (state.photos.length === 0) {
+      highlightedPhotoIds.clear();
+      hideOpsPhotoToast();
     }
 
     const queueSig = state.photos
@@ -1004,11 +1191,14 @@
                 : "Zain";
 
             const actionsDisabled = sess.controlsLocked || photo.status !== "pending";
-            const isNewArrival = queueInitialized && !seenPhotoIds.has(photo.id);
-            seenPhotoIds.add(photo.id);
+            const isHighlighted = highlightedPhotoIds.has(photo.id);
 
             return `
-              <article class="photo-card ${isNewArrival ? "photo-card--entering" : ""}" data-mock-decision="${photo.status}">
+              <article
+                class="photo-card ${isHighlighted ? "photo-card--entering photo-card--highlight" : ""}"
+                data-photo-card-id="${escapeHtml(photo.id)}"
+                data-mock-decision="${photo.status}"
+              >
                 <div class="photo-card__media">
                   ${mediaHtml}
                   <div class="photo-card__tag-row">
